@@ -73,6 +73,8 @@ navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLin
   document.title=(s.site_name||"S.T.GAMES")+" | "+(s.tagline||"PLAY. CREATE. CONNECT.");
   document.querySelector("meta[name=description]").content=s.description||"";
   document.querySelector(".hero-grid>div:first-child>p").textContent=s.description||"";
+  const brandText=document.querySelector(".brand span:nth-child(2)");brandText.innerHTML=esc(s.site_name||"S.T.GAMES")+"<small>OFFICIAL WEBSITE</small>";
+  const heroTitle=document.querySelector(".hero h1");heroTitle.textContent=s.hero_title||s.tagline||"PLAY. CREATE. CONNECT.";heroTitle.style.whiteSpace="pre-line";
   document.querySelector(".about-copy p").textContent=s.description||"";
   const gamesWrap=document.querySelector(".games");
   gamesWrap.innerHTML=games.data.map(function(g){
