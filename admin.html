@@ -6,7 +6,7 @@
 <header><div class="brand">S.T.<span>GAMES</span> / ADMIN</div><div class="top-actions"><a class="btn secondary" href="index.html">← 公式サイト</a><button id="logout" class="secondary hidden">ログアウト</button></div></header>
 <section class="hero"><div class="eyebrow">CONTROL CENTER</div><h1>管理者ダッシュボード</h1><p class="muted">ここで保存した内容は公式サイトに反映されます。</p></section>
 <section id="loginPanel" class="panel"><h2>管理者ログイン</h2><p class="muted">登録したメールアドレスにログイン用リンクを送信します。パスワード入力は不要です。</p><div class="field"><label for="email">メールアドレス</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><button id="sendLink">ログインリンクを送る</button><div id="loginMsg" class="notice hidden"></div><p class="muted">※ メール内のリンクを開いたあと、このページに戻ります。管理者として登録されたアカウントのみ編集できます。</p></section>
-<section id="app">
+<section id="app" class="hidden">
 <div id="welcome" class="notice good">ログイン確認中...</div>
 <div class="stats"><div class="stat"><span class="muted">登録ゲーム</span><b id="gameCount">0</b></div><div class="stat"><span class="muted">公開中のお知らせ</span><b id="newsCount">0</b></div><div class="stat"><span class="muted">管理者認証</span><b id="adminState">確認中</b></div></div>
 <div class="tabs"><button class="active" data-tab="settings">ホームページ設定</button><button data-tab="games">ゲーム管理</button><button data-tab="news">お知らせ管理</button><button data-tab="status">LIVE STATUS</button></div>
