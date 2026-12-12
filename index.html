@@ -56,4 +56,35 @@ footer{background:#14243d;color:white;padding:42px 0 25px}.footer-top{display:fl
 const menuBtn=document.getElementById('menuBtn');const navLinks=document.getElementById('navLinks');
 menuBtn.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'✕':'☰';});
 navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰';}));
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+ const api=window.supabase.createClient("https://mbeixibsorpgujehjgpq.supabase.co","sb_publishable_oP6-u9nRNSaORhtZMms5gg_9dApc2RE");
+ const esc=function(s){return String(s??"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});};
+ const statusName={development:"DEVELOPMENT",planning:"PLANNING",published:"AVAILABLE",maintenance:"MAINTENANCE"};
+ const statusJa={development:"開発中",planning:"企画中",published:"公開中",maintenance:"メンテナンス"};
+ try{
+  const start=performance.now();
+  const results=await Promise.all([api.from("site_settings").select("*").eq("id",true).single(),api.from("site_games").select("*").order("sort_order"),api.from("site_news").select("*").eq("published",true).order("published_at",{ascending:false}).limit(8)]);
+  const settings=results[0],games=results[1],news=results[2];
+  if(settings.error)throw settings.error;if(games.error)throw games.error;if(news.error)throw news.error;
+  const s=settings.data;
+  document.title=(s.site_name||"S.T.GAMES")+" | "+(s.tagline||"PLAY. CREATE. CONNECT.");
+  document.querySelector("meta[name=description]").content=s.description||"";
+  document.querySelector(".hero-grid>div:first-child>p").textContent=s.description||"";
+  document.querySelector(".about-copy p").textContent=s.description||"";
+  const gamesWrap=document.querySelector(".games");
+  gamesWrap.innerHTML=games.data.map(function(g){
+   const cover=g.cover_url?"background-image:linear-gradient(#18385b66,#18385b66),url(\x27"+esc(g.cover_url)+"\x27);background-size:cover;background-position:center;":"";
+   const link=g.status==="published"&&g.play_url?"<a href=\x27"+esc(g.play_url)+"\x27 target=\x27_blank\x27 rel=\x27noopener\x27>プレイする ↗</a>":"<span>"+(statusName[g.status]||"PROJECT")+"</span>";
+   return "<article class=\x27game-card\x27><div class=\x27game-cover\x27 style=\x27"+cover+"\x27><div class=\x27cover-title\x27>"+esc(g.title)+"</div><div class=\x27cover-sub\x27>"+esc(g.category)+"</div></div><div class=\x27game-info\x27><div class=\x27tag\x27>"+esc(g.category)+" · "+(statusJa[g.status]||"")+"</div><h3>"+esc(g.title)+"</h3><p>"+esc(g.description)+"</p><div class=\x27game-foot\x27>"+link+"<span>"+(statusName[g.status]||"PROJECT")+"</span></div></div></article>";
+  }).join("")||"<p>ゲーム情報はまだ登録されていません。</p>";
+  document.querySelector(".news-list").innerHTML=news.data.map(function(n){return "<div class=\x27news-item\x27><div class=\x27news-date\x27>"+new Date(n.published_at).toLocaleDateString("ja-JP")+"</div><div><span class=\x27news-type\x27>"+esc(n.category)+"</span><span class=\x27news-title\x27>"+esc(n.title)+"</span><p class=\x27muted\x27 style=\x27margin:7px 0 0\x27>"+esc(n.body)+"</p></div><span class=\x27news-arrow\x27>↗</span></div>";}).join("")||"<p style=\x27padding:20px 0\x27>現在公開中のお知らせはありません。</p>";
+  const ms=Math.round(performance.now()-start),metrics=document.querySelectorAll(".metric-value");
+  metrics[0].textContent="未連携";metrics[1].textContent="ONLINE";metrics[1].classList.remove("pending");metrics[2].textContent=games.data.filter(function(g){return g.status==="published";}).length+" タイトル";metrics[2].classList.remove("pending");metrics[3].textContent=ms+" ms";metrics[3].classList.remove("pending");
+  document.querySelector(".status-head .pill").textContent="● SYSTEM ONLINE";
+  const notes=document.querySelectorAll(".metric-note");notes[0].textContent="ゲーム接続データ未連携";notes[1].textContent="データベース接続確認済み";notes[2].textContent="公開中のタイトル";notes[3].textContent="データベース応答時間";
+ }catch(e){console.error("S.T.GAMES site data error:",e);document.querySelector(".status-head .pill").textContent="DATA CONNECTION ERROR";}
+})();
 </script></body></html>
