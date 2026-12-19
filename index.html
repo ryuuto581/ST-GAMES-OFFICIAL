@@ -22,6 +22,7 @@ a.btn{display:inline-block;margin-top:16px;background:#22d3ee;color:#050508;font
 footer{text-align:center;color:#64748b;padding:42px 16px;line-height:2.2;border-top:1px solid #1f1f2e;font-size:14px}
 footer a{color:#22d3ee}
 @media(max-width:560px){.logo{font-size:48px}nav a{margin-left:10px}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.dot{display:inline-block;animation:pulse 1.2s ease-in-out infinite}
 </style></head><body>
 <nav><b>S.T.<span>GAMES</span></b><div><a href="#works">作品</a><a href="#about">S.T.GAMESについて</a><a href="#contact">お問い合わせ</a></div></nav>
 <section class="hero"><div><div class="logo">S.T.<span>GAMES</span></div><div class="tag">気まぐれにゲーム作ってます</div></div></section>
@@ -37,7 +38,7 @@ footer a{color:#22d3ee}
 <div class="news" id="status">確認中…</div>
 <script>
 const games=[["充電100%ちょうどで抜け","https://ryuuto581.github.io/charge-100/"],["偽ペディア","https://ryuuto581.github.io/gise-pedia/"],["解約拒否拒否ゲーム","https://ryuuto581.github.io/kaiyaku/"],["もしもビスをツライチで止められたら","https://s0701-t.github.io/CLAW-MASTER/"]];
-Promise.all(games.map(async g=>{try{await fetch(g[1],{mode:"no-cors",cache:"no-store"});return "<span style=\"color:#22c55e\">●</span> "+g[0]+"　稼働中"}catch(e){return "<span style=\"color:#ef4444\">●</span> "+g[0]+"　確認できません"}})).then(r=>{document.getElementById("status").innerHTML=r.join("<br>")});
+Promise.all(games.map(async g=>{try{await fetch(g[1],{mode:"no-cors",cache:"no-store"});return "<span class=\"dot\" style=\"color:#22c55e\">●</span> "+g[0]+"　稼働中"}catch(e){return "<span style=\"color:#ef4444\">●</span> "+g[0]+"　確認できません"}})).then(r=>{document.getElementById("status").innerHTML=r.join("<br>")});
 </script>
 <h2>ニュース</h2>
 <div class="news">2026.12.20　公式ホームページを公開しました。<br>2026.12.19　「充電100%ちょうどで抜け」「偽ペディア」「解約拒否拒否ゲーム」を公開しました。</div>
