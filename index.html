@@ -37,7 +37,7 @@ footer a{color:#22d3ee}
 <div class="news" id="status">確認中…</div>
 <script>
 const games=[["充電100%ちょうどで抜け","https://ryuuto581.github.io/charge-100/"],["偽ペディア","https://ryuuto581.github.io/gise-pedia/"],["解約拒否拒否ゲーム","https://ryuuto581.github.io/kaiyaku/"],["もしもビスをツライチで止められたら","https://s0701-t.github.io/CLAW-MASTER/"]];
-Promise.all(games.map(async g=>{try{await fetch(g[1],{mode:"no-cors",cache:"no-store"});return g[0]+"　● 稼働中"}catch(e){return g[0]+"　● 確認できません"}})).then(r=>{document.getElementById("status").innerHTML=r.join("<br>")});
+Promise.all(games.map(async g=>{try{await fetch(g[1],{mode:"no-cors",cache:"no-store"});return "<span style=\"color:#22c55e\">●</span> "+g[0]+"　稼働中"}catch(e){return "<span style=\"color:#ef4444\">●</span> "+g[0]+"　確認できません"}})).then(r=>{document.getElementById("status").innerHTML=r.join("<br>")});
 </script>
 <h2>ニュース</h2>
 <div class="news">2026.12.20　公式ホームページを公開しました。<br>2026.12.19　「充電100%ちょうどで抜け」「偽ペディア」「解約拒否拒否ゲーム」を公開しました。</div>
