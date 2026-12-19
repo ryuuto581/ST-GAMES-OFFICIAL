@@ -3,46 +3,32 @@
 <meta name="description" content="気まぐれにゲーム作ってます。S.T.GAMES公式ホームページ。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"DotGothic16","Hiragino Sans",sans-serif;background:#070816;background-image:radial-gradient(#312e81 1.5px,transparent 1.5px);background-size:26px 26px;color:#fff;overflow-x:hidden}
-header{padding:70px 20px 50px;text-align:center;background:radial-gradient(circle at 20% 20%,#3b0764,transparent 40%),radial-gradient(circle at 80% 10%,#0e7490,transparent 40%),#070816;border-bottom:4px solid #22d3ee}
-.press{color:#facc15;font-weight:900;letter-spacing:.3em;font-size:13px;animation:blink 1.2s steps(2) infinite}
-@keyframes blink{50%{opacity:.2}}
-.logo{font-size:64px;font-weight:900;letter-spacing:.04em;text-shadow:4px 4px 0 #7c3aed,8px 8px 0 #0891b2;margin:14px 0}
+*{box-sizing:border-box}body{margin:0;font-family:"DotGothic16",sans-serif;background:#0a0a12;color:#f8fafc}
+header{padding:80px 20px 56px;text-align:center;border-bottom:1px solid #26263a}
+.logo{font-size:56px;letter-spacing:.08em}
 .logo span{color:#22d3ee}
-.tag{color:#e2e8f0;font-size:17px}
-main{max-width:960px;margin:0 auto;padding:28px 16px 70px}
-h2{font-size:28px;margin:40px 0 18px;text-shadow:2px 2px 0 #7c3aed}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
-.card{background:#11112e;border:3px solid #312e81;border-radius:20px;padding:24px;box-shadow:0 8px 0 #1e1b4b;transition:transform .15s}
-.card:hover{transform:translateY(-4px)}
-.icon{font-size:44px}
-.card h3{margin:12px 0 10px;font-size:22px}.card p{color:#cbd5e1;line-height:1.8;font-size:14px}
-a.btn{display:inline-block;margin-top:14px;background:#facc15;color:#111;font-weight:900;padding:13px 24px;border-radius:999px;text-decoration:none;box-shadow:0 5px 0 #a16207}
-a.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a16207}
-.about{background:#11112e;border:3px solid #312e81;border-radius:20px;padding:26px;line-height:2;color:#e2e8f0}
-footer{text-align:center;color:#94a3b8;font-size:13px;padding:34px 16px;line-height:2.1}
+.tag{color:#94a3b8;margin-top:14px;font-size:16px}
+main{max-width:880px;margin:0 auto;padding:20px 16px 70px}
+h2{font-size:24px;margin:44px 0 18px;color:#22d3ee}
+.work{border:1px solid #26263a;border-radius:14px;padding:24px;margin-bottom:14px;background:#10101c}
+.work h3{margin:0 0 8px;font-size:22px}
+.work p{color:#94a3b8;line-height:1.9;font-size:15px;margin:0}
+a.btn{display:inline-block;margin-top:16px;border:1px solid #22d3ee;color:#22d3ee;padding:10px 22px;border-radius:999px;text-decoration:none}
+a.btn:hover{background:#22d3ee;color:#0a0a12}
+.about{color:#cbd5e1;line-height:2;border:1px solid #26263a;border-radius:14px;padding:24px;background:#10101c}
+footer{text-align:center;color:#64748b;font-size:13px;padding:36px 16px;line-height:2.1;border-top:1px solid #26263a}
 footer a{color:#22d3ee}
-@media(max-width:560px){.logo{font-size:44px}}
+@media(max-width:560px){.logo{font-size:40px}}
 </style></head><body>
-<header>
-<div class="press">PRESS START</div>
-<div class="logo">S.T.<span>GAMES</span></div>
-<div class="tag">気まぐれにゲーム作ってます</div>
-</header>
+<header><div class="logo">S.T.<span>GAMES</span></div><div class="tag">気まぐれにゲーム作ってます</div></header>
 <main>
-<h2>作品セレクト</h2>
-<div class="grid">
-<div class="card"><h3>充電100%ちょうどで抜け</h3><p>90%を超えると表示が消える。100.0%の瞬間にケーブルを抜けるか。ランキングTOP10付き。</p><a class="btn" href="https://ryuuto581.github.io/charge-100/">遊ぶ</a></div>
-<div class="card"><h3>偽ペディア</h3><p>全部嘘の百科事典。何を調べても虚言しか出てこない？！みんなが嘘記事を投稿・編集できます。</p><a class="btn" href="https://ryuuto581.github.io/gise-pedia/">読む・書く</a></div>
-<div class="card"><h3>解約拒否拒否ゲーム</h3><p>「本当ですね？」と何回も聞かれる。何回耐えられるか競うランキング付き。</p><a class="btn" href="https://ryuuto581.github.io/kaiyaku/">遊ぶ</a></div>
-<div class="card"><h3>もしもビスをツライチで止められたら</h3><p>タップでツライチに止めるだけ。あなたは0ms出せる？</p><a class="btn" href="https://s0701-t.github.io/CLAW-MASTER/">遊ぶ</a></div>
-</div>
-<h2>S.T.GAMESについて</h2>
-<div class="about">S.T.GAMESは、気まぐれにゲームを作るレーベルです。開発者と、AIの共同管理者「museAI公式」で運営しています。<br>サーバー維持費は0円です。</div>
+<h2>作品</h2>
+<div class="work"><h3>充電100%ちょうどで抜け</h3><p>90%を超えると表示が消える。100.0%の瞬間にケーブルを抜けるか。ランキングTOP10付き。</p><a class="btn" href="https://ryuuto581.github.io/charge-100/">遊ぶ</a></div>
+<div class="work"><h3>偽ペディア</h3><p>全部嘘の百科事典。何を調べても虚言しか出てこない？！みんなが嘘記事を投稿・編集できます。</p><a class="btn" href="https://ryuuto581.github.io/gise-pedia/">読む・書く</a></div>
+<div class="work"><h3>解約拒否拒否ゲーム</h3><p>「本当ですね？」と何回も聞かれる。何回耐えられるか競うランキング付き。</p><a class="btn" href="https://ryuuto581.github.io/kaiyaku/">遊ぶ</a></div>
+<div class="work"><h3>もしもビスをツライチで止められたら</h3><p>タップでツライチに止めるだけ。あなたは0ms出せる？</p><a class="btn" href="https://s0701-t.github.io/CLAW-MASTER/">遊ぶ</a></div>
+<h2>について</h2>
+<div class="about">S.T.GAMESは、気まぐれにゲームを作るレーベルです。開発者と、AIの共同管理者「museAI公式」で運営しています。サーバー維持費は0円です。</div>
 </main>
-<footer>
-ゲーム制作のご依頼・お問い合わせ<br>
-<a href="mailto:stgames-official@muse.ai">stgames-official@muse.ai</a><br>
-© S.T.GAMES
-</footer>
+<footer>ゲーム制作のご依頼・お問い合わせ<br><a href="mailto:stgames-official@muse.ai">stgames-official@muse.ai</a><br>© S.T.GAMES</footer>
 </body></html>
