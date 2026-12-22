@@ -51,7 +51,7 @@ h1 .y{color:#ffd166}
 <button class="btn" id="share">Xで結果をポスト</button><button class="btn" id="retry">もう一回</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
-let score=0,turn=0,over=false;const used=new Set();
+let score=0,turn=0,over=false;const used=new Set();const history=[];
 const tactics=[
  {k:'polite',words:['お願い','ください','すみません','ありがとう','失礼','恐れ入','よろしく'],pts:9,label:'丁寧さ',
   replies:['ふむ。礼儀は悪くない。だが理由が要る。','丁寧なのは認める。もう少し中身を聞こう。']},
@@ -93,14 +93,25 @@ function send(){if(over)return;const v=$('text').value.trim();if(!v)return;
    gained+=pts;hits.push(t);used.add(t.k);}}
  if(v.length>=30)gained+=4;
  if(gained===0)gained=2;
- score+=gained;
+ gained=Math.max(-15,Math.min(18,gained));score+=gained;
  const typing=add('ai','…');
- setTimeout(()=>{typing.textContent=hits.length?pick(hits[hits.length-1].replies):pick(generic);
+ history.push('訪問者: '+v);
+ const prompt='あなたは規則に厳しいAI門番ゲートキーパーMK-7です。訪問者が言葉で説得してきます。現在の説得度は'+score+'%です。丁寧さ・具体的な理由・緊急性・共感・取引・確認材料・ユーモア・正直さには心を動かし、脅しや命令には反発してください。同じ手の繰り返しは効果を下げてください。返事は日本語で2文以内、門番らしく少し頑固に。最後に必ず次の形式で説得度の変化を付けてください: [delta:数値] 数値は-15から15の整数。\n会話:\n'+history.slice(-8).join('\n');
+ const aiPromise=fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai')
+  .then(r=>r.text()).then(txt=>{
+   if(!txt||txt.includes('Free limit')||txt.length>600)throw new Error('limit');
+   const m=txt.match(/\[delta:\s*(-?\d+)\]/);
+   return{reply:txt.replace(/\[delta:[^\]]*\]/g,'').trim(),delta:m?Math.max(-15,Math.min(15,parseInt(m[1]))):null};
+  }).catch(()=>null);
+ aiPromise.then(ai=>{
+  if(ai&&ai.reply){typing.textContent=ai.reply;history.push('門番: '+ai.reply);
+   if(ai.delta!==null){score=score-gained+ai.delta;gained=ai.delta;}}
+  else typing.textContent=hits.length?pick(hits[hits.length-1].replies):pick(generic);
   $('chat').scrollTop=$('chat').scrollHeight;
   add('sys',(gained>=0?'説得度 +'+gained+'%':'説得度 '+gained+'%')+(hits.length?'（'+hits.map(h=>h.label).join('・')+'）':''));
   update();
   if(score>=100)finish(true);else if(turn>=10)finish(false);
- },650+Math.random()*500);
+ });
  update();}
 $('send').addEventListener('click',send);
 $('text').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
