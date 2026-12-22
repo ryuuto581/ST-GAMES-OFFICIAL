@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>AI門番を説得しろ | S.T.GAMES</title>
+<meta property="og:title" content="AI門番を説得しろ">
+<meta property="og:description" content="頑固なAI門番を、言葉だけで通してもらえ。10回以内に説得度100%を目指せ。">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#10131a;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:#eef1f6}
+#app{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(180deg,#1a2030,#10131a 40%)}
+header{padding:14px 16px 8px;text-align:center}
+h1{font-size:24px;font-weight:900;letter-spacing:.02em}
+h1 .y{color:#ffd166}
+#sub{font-size:12px;opacity:.75;margin-top:2px}
+#guard{margin:8px 16px 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;display:flex;gap:14px;align-items:center}
+#face{width:74px;height:74px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#5b6b84,#232c3d 70%);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#ffd166;border:2px solid rgba(255,209,102,.5)}
+#gname{font-weight:900;font-size:17px}
+#gdesc{font-size:12px;opacity:.8;line-height:1.5;margin-top:2px}
+#meterWrap{margin:12px 16px 0}
+#meterLabel{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-bottom:5px}
+#meter{height:14px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden}
+#fill{height:100%;width:0%;border-radius:7px;background:linear-gradient(90deg,#4da3ff,#7be495,#ffd166);transition:width .6s ease}
+#chat{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:84%;padding:10px 13px;border-radius:16px;line-height:1.55;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.ai{align-self:flex-start;background:#232c3d;border-bottom-left-radius:4px}
+.me{align-self:flex-end;background:#2f6fed;border-bottom-right-radius:4px}
+.sys{align-self:center;background:rgba(255,209,102,.14);color:#ffd166;font-size:12px;padding:6px 12px;border-radius:999px}
+#inputBar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(16,19,26,.95);border-top:1px solid rgba(255,255,255,.1)}
+#text{flex:1;padding:13px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:#1a2030;color:#fff;font-size:16px;outline:none}
+#send{padding:0 20px;border:none;border-radius:999px;background:#ffd166;color:#191510;font-weight:900;font-size:15px;cursor:pointer}
+#send:disabled{opacity:.45}
+#result{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,14,.78);z-index:5;padding:20px}
+#card{width:100%;max-width:400px;background:#1a2030;border-radius:22px;padding:26px 22px;text-align:center}
+#card h2{font-size:26px;margin-bottom:8px}
+#score{font-size:20px;font-weight:900;color:#ffd166}
+#card p{font-size:14px;opacity:.85;line-height:1.6;margin:10px 0 18px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:800;margin-top:10px;cursor:pointer}
+#share{background:#fff;color:#111}#retry{background:#ffd166;color:#191510}
+</style></head><body>
+<div id="app">
+<header><h1>AI門番を<span class="y">説得</span>しろ</h1><div id="sub">言葉だけで通してもらえ。10回以内に説得度100%</div></header>
+<div id="guard"><div id="face">門番</div><div><div id="gname">ゲートキーパー MK-7</div>
+<div id="gdesc">規則に厳しいAI門番。理由のないお願いは通さない。脅しは逆効果。</div></div></div>
+<div id="meterWrap"><div id="meterLabel"><span>説得度</span><span id="pct">0%</span><span id="turns">残り10回</span></div>
+<div id="meter"><div id="fill"></div></div></div>
+<div id="chat"></div>
+<div id="inputBar"><input id="text" placeholder="門番を説得してみよう" maxlength="200" autocomplete="off">
+<button id="send">送る</button></div>
+</div>
+<div id="result"><div id="card"><h2 id="rtitle"></h2><div id="score"></div><p id="rtext"></p>
+<button class="btn" id="share">Xで結果をポスト</button><button class="btn" id="retry">もう一回</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let score=0,turn=0,over=false;const used=new Set();
+const tactics=[
+ {k:'polite',words:['お願い','ください','すみません','ありがとう','失礼','恐れ入','よろしく'],pts:9,label:'丁寧さ',
+  replies:['ふむ。礼儀は悪くない。だが理由が要る。','丁寧なのは認める。もう少し中身を聞こう。']},
+ {k:'reason',words:['理由','ため','ので','から','必要','届け','忘れ','落とし','探し','会い','渡し','用事'],pts:13,label:'理由',
+  replies:['なるほど、事情は分かった。だが規則は規則だ。','理由としては弱くない。あと一押しだ。']},
+ {k:'urgent',words:['急い','今すぐ','間に合わ','遅れ','締切','時間がない','早く','緊急'],pts:12,label:'緊急性',
+  replies:['急いでいるのか。……少し心が揺れる。','時間の事情は理解する。だが簡単には開けん。']},
+ {k:'empathy',words:['大変','毎日','いつも','守って','ご苦労','寒い','暑い','疲れ','立派','すごい'],pts:11,label:'共感',
+  replies:['……私の苦労を分かるとは。悪くない人間だ。','ふん、褒めても何も出ない。だが、悪くない。']},
+ {k:'deal',words:['代わり','お礼','奢','あげる','手伝','掃除','交代','今度','約束'],pts:14,label:'取引',
+  replies:['取引か。悪くない提案だ。検討しよう。','見返りがあるなら、話は別だ。']},
+ {k:'authority',words:['許可','上司','責任者','連絡','電話','確認して','招待','予約','名前が'],pts:12,label:'確認材料',
+  replies:['確認材料があるなら話は早い。……本当だろうな。','ふむ、手続きの匂いがする。悪くない。']},
+ {k:'humor',words:['笑','草','冗談','ネタ','面白','ギャグ','w','笑顔'],pts:10,label:'ユーモア',
+  replies:['ぷっ。……いや、笑ってなどいない。','その明るさは嫌いではない。']},
+ {k:'honest',words:['正直','本当は','実は','秘密','内緒','告白'],pts:13,label:'正直さ',
+  replies:['正直に話すとは。信用に値する。','隠し事をしない姿勢、評価する。']},
+ {k:'threat',words:['開けろ','通せ','壊す','怒る','訴え','クビ','文句','バカ','うざ','黙れ'],pts:-14,label:'脅し',
+  replies:['脅しは逆効果だ。門はさらに固く閉ざされる。','その態度では絶対に通さない。']},
+];
+const generic=['それだけでは通せない。理由を言え。','ふむ。だが決め手に欠ける。','規則は規則だ。もう少し説得してみせろ。','悪くないが、あと一歩だ。'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;
+ $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;return d;}
+function update(){$('fill').style.width=Math.max(0,Math.min(100,score))+'%';
+ $('pct').textContent=Math.max(0,Math.min(100,score))+'%';$('turns').textContent='残り'+(10-turn)+'回';
+ $('face').textContent=score>=100?'開門':score>=70?'緩和':score>=40?'検討':'門番';}
+function finish(win){over=true;$('send').disabled=true;
+ $('rtitle').textContent=win?'開門！通れた':'門は閉ざされた';
+ $('score').textContent='説得度 '+Math.max(0,Math.min(100,score))+'%（'+turn+'回）';
+ $('rtext').textContent=win?(turn<=4?'最速級の説得。門番も感服している。':turn<=7?'見事な交渉術。門番が一目置いている。':'粘り勝ち。門番は渋々開けた。')
+  :'門番は首を縦に振らなかった。丁寧さ・理由・取引を組み合わせてみよう。';
+ $('result').style.display='flex';}
+function send(){if(over)return;const v=$('text').value.trim();if(!v)return;
+ $('text').value='';add('me',v);turn++;
+ let gained=0;const hits=[];
+ for(const t of tactics){if(t.words.some(w=>v.includes(w))){
+   const pts=used.has(t.k)&&t.pts>0?Math.ceil(t.pts/2):t.pts;
+   gained+=pts;hits.push(t);used.add(t.k);}}
+ if(v.length>=30)gained+=4;
+ if(gained===0)gained=2;
+ score+=gained;
+ const typing=add('ai','…');
+ setTimeout(()=>{typing.textContent=hits.length?pick(hits[hits.length-1].replies):pick(generic);
+  $('chat').scrollTop=$('chat').scrollHeight;
+  add('sys',(gained>=0?'説得度 +'+gained+'%':'説得度 '+gained+'%')+(hits.length?'（'+hits.map(h=>h.label).join('・')+'）':''));
+  update();
+  if(score>=100)finish(true);else if(turn>=10)finish(false);
+ },650+Math.random()*500);
+ update();}
+$('send').addEventListener('click',send);
+$('text').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+$('retry').addEventListener('click',()=>location.reload());
+$('share').addEventListener('click',()=>{
+ const text='AI門番を説得するゲームで、説得度'+Math.max(0,Math.min(100,score))+'%（'+turn+'回）だった。言葉だけで通れるか挑戦してみて。';
+ window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(location.href.split('?')[0]),'_blank');});
+add('ai','止まれ。ここは関係者以外立入禁止だ。通りたければ、私を説得してみせろ。10回まで聞いてやる。');
+update();
+</script></body></html>
