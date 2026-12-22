@@ -12,7 +12,7 @@ html,body{height:100%;overflow:hidden;background:#17100a;font-family:"Hiragino K
 #shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),transparent 28%,transparent 58%,rgba(0,0,0,.5));pointer-events:none}
 h1{position:absolute;top:6.5%;left:0;right:0;text-align:center;font-size:clamp(28px,8.4vw,44px);font-weight:900;line-height:1.25;text-shadow:0 3px 14px rgba(0,0,0,.7);pointer-events:none;z-index:3}
 h1 .g{color:#b7d977}
-#panel{position:absolute;left:4%;right:4%;bottom:9%;background:rgba(18,16,15,.9);border-radius:18px;padding:16px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:3}
+#panel{position:absolute;left:4%;right:4%;bottom:12.5%;background:rgba(18,16,15,.9);border-radius:18px;padding:16px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:3}
 #count{font-size:14px;opacity:.85;letter-spacing:.08em}
 #row{display:flex;align-items:baseline;gap:8px;margin-top:2px}
 #judge{font-size:clamp(24px,7.6vw,36px);font-weight:900;white-space:nowrap}
@@ -22,7 +22,10 @@ h1 .g{color:#b7d977}
 #zero{position:absolute;left:50%;top:-4px;width:2px;height:16px;background:#fff;transform:translateX(-50%)}
 #marker{position:absolute;top:-6px;width:6px;height:20px;border-radius:3px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.6);transform:translateX(-50%);left:50%;transition:left .18s ease-out}
 #scale{display:flex;justify-content:space-between;font-size:11px;opacity:.75}
-#hint{position:absolute;left:0;right:0;bottom:3.2%;text-align:center;font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.85);pointer-events:none;z-index:3}
+#action{position:absolute;left:50%;transform:translateX(-50%);bottom:2.6%;width:72%;padding:16px;border:none;border-radius:999px;background:linear-gradient(180deg,#7ba24d,#5c7a3a);color:#fff;font-size:19px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer;z-index:4}
+#action.stop{background:linear-gradient(180deg,#d96a4d,#b94a30)}
+#action:active{transform:translateX(-50%) scale(.97)}
+#hint{display:none;position:absolute;left:0;right:0;bottom:3.2%;text-align:center;font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.85);pointer-events:none;z-index:3}
 #result{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,8,6,.72);backdrop-filter:blur(3px);z-index:5}
 #card{width:86%;background:rgba(22,19,17,.97);border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.6)}
 #card h2{font-size:22px;margin-bottom:6px}
@@ -33,13 +36,13 @@ h1 .g{color:#b7d977}
 #share{background:#fff;color:#111}#retry{background:#5c7a3a;color:#fff}
 #ver{position:absolute;top:8px;right:12px;font-size:10px;opacity:.55;z-index:6}
 </style></head><body>
-<div id="stage"><div id="gl"></div><div id="shade"></div><div id="ver">v4</div>
+<div id="stage"><div id="gl"></div><div id="shade"></div><div id="ver">v5</div>
 <h1>もしもビスを<br><span class="g">ツライチ</span>で止められたら</h1>
 <div id="panel"><div id="count">ビス 1/8</div>
 <div id="row"><div id="judge">準備OK</div><div id="sub">タップで打ち込み開始</div><div id="ms">0 ms</div></div>
 <div id="gauge"><div id="zero"></div><div id="marker"></div></div>
 <div id="scale"><span>-700ms</span><span>0ms</span><span>+700ms</span></div></div>
-<div id="hint">画面をタップ</div>
+<div id="hint">画面をタップ</div><button id="action">打ち込む</button>
 <div id="result"><div id="card"><h2>結果</h2><div id="avg"></div><div id="title"></div><div id="list"></div>
 <button class="btn" id="share">Xで結果をポスト</button><button class="btn" id="retry">もう一回</button></div></div>
 </div>
@@ -58,14 +61,22 @@ const $=id=>document.getElementById(id);
 const stage=$('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;
 $('gl').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x1c130c,9,20);
 const camera=new THREE.PerspectiveCamera(36,0.462,0.1,60);
 camera.position.set(0,3.0,10.2);camera.lookAt(0,0.85,0);
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);
-scene.add(new THREE.AmbientLight(0xfff2e0,1.15));
+scene.add(new THREE.AmbientLight(0xfff2e0,0.85));
+{const envScene=new THREE.Scene();
+ const grad=new THREE.Mesh(new THREE.SphereGeometry(10,16,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,color:0x4a4238}));
+ envScene.add(grad);
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(6,4),new THREE.MeshBasicMaterial({color:0xffffff}));
+ win.position.set(4,5,4);win.lookAt(0,0,0);envScene.add(win);
+ const win2=new THREE.Mesh(new THREE.PlaneGeometry(5,3),new THREE.MeshBasicMaterial({color:0xbfd4e6}));
+ win2.position.set(-5,3,2);win2.lookAt(0,0,0);envScene.add(win2);
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(envScene,0.04).texture;}
 const key=new THREE.DirectionalLight(0xffe8c8,3.2);key.position.set(3.5,6,4);key.castShadow=true;
 key.shadow.mapSize.set(1024,1024);scene.add(key);
 const rim=new THREE.DirectionalLight(0xbcd8ff,0.9);rim.position.set(-4,3,-3);scene.add(rim);
@@ -79,8 +90,12 @@ const woodTex=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#4e301d';g.fillRect(0,0,
   const gr=g.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,'rgba(38,20,10,.55)');gr.addColorStop(1,'rgba(38,20,10,0)');
   g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r*2.2,r,0,0,7);g.fill();}});
 woodTex.repeat.set(2,1);
+const woodBump=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);
+ for(let i=0;i<400;i++){const y=Math.random()*h;g.strokeStyle='rgba('+(90+Math.random()*80|0)+','+(90+Math.random()*80|0)+','+(90+Math.random()*80|0)+',.5)';
+  g.lineWidth=1+Math.random()*2;g.beginPath();g.moveTo(0,y);g.lineTo(w,y+(Math.random()-0.5)*8);g.stroke();}});
+woodBump.repeat.set(2,1);
 const wood=new THREE.Mesh(new THREE.BoxGeometry(16,0.5,9),
- new THREE.MeshStandardMaterial({map:woodTex,color:0xa88468,roughness:0.82,metalness:0.02}));
+ new THREE.MeshStandardMaterial({map:woodTex,bumpMap:woodBump,bumpScale:0.6,color:0x9c7c5e,roughness:0.78,metalness:0.02}));
 wood.position.y=-0.25;wood.receiveShadow=true;scene.add(wood);
 // bokeh background discs
 for(let i=0;i<16;i++){const s=new THREE.Mesh(new THREE.CircleGeometry(0.25+Math.random()*0.7,24),
@@ -100,6 +115,12 @@ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.05,0.9,20),steel);s
 for(let i=0;i<7;i++){const th=new THREE.Mesh(new THREE.TorusGeometry(0.14,0.028,8,24),steel);
  th.rotation.x=Math.PI/2;th.position.y=-0.16-i*0.12;screw.add(th);}
 scene.add(screw);
+const hole=new THREE.Mesh(new THREE.CircleGeometry(0.22,32),
+ new THREE.MeshBasicMaterial({color:0x140b05,transparent:true,opacity:0.6}));
+hole.rotation.x=-Math.PI/2;hole.position.y=0.012;scene.add(hole);
+const contact=new THREE.Mesh(new THREE.CircleGeometry(0.62,32),
+ new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.25}));
+contact.rotation.x=-Math.PI/2;contact.position.y=0.006;scene.add(contact);
 // drill
 const drillG=new THREE.Group();
 const bit=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.14,1.15,20),darkSteel);bit.position.y=0.58;bit.castShadow=true;drillG.add(bit);
@@ -119,7 +140,20 @@ const ventTex=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#39543a';g.fillRect(0,0,w
 const topMesh=new THREE.Mesh(new THREE.CylinderGeometry(1.14,1.04,1.5,48),
  new THREE.MeshStandardMaterial({map:ventTex,roughness:0.5,metalness:0.15}));
 topMesh.position.y=4.0;topMesh.castShadow=true;drillG.add(topMesh);
+const ring=new THREE.Mesh(new THREE.CylinderGeometry(0.80,0.80,0.16,48),greenPlastic);ring.position.y=2.34;drillG.add(ring);
+const band=new THREE.Mesh(new THREE.CylinderGeometry(1.03,0.99,0.30,48),
+ new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:0.5,metalness:0.1}));
+band.position.y=3.18;drillG.add(band);
 scene.add(drillG);
+const dustN=140,dustPos=new Float32Array(dustN*3),dustVel=[];
+for(let i=0;i<dustN;i++){dustPos.set([0,-5,0],i*3);dustVel.push([0,0,0]);}
+const dustGeo=new THREE.BufferGeometry();
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd9b98a,size:0.045,transparent:true,opacity:0.9}));
+scene.add(dust);
+function puff(){for(let i=0;i<dustN;i++){if(dustPos[i*3+1]>-4)continue;
+ const a=Math.random()*Math.PI*2;dustPos.set([Math.cos(a)*0.3,0.05,Math.sin(a)*0.3],i*3);
+ dustVel[i]=[Math.cos(a)*(0.4+Math.random()*0.9),0.6+Math.random()*1.1,Math.sin(a)*(0.4+Math.random()*0.9)];break;}}
 const START_Y=0.62;
 function pose(p){ // p=0 screw proud, p=1 flush, p>1 sunk
  const y=START_Y*(1-p);screw.position.y=y;drillG.position.y=y+0.10;}
@@ -139,7 +173,11 @@ function show(e){const[j,s]=judgeOf(e);$('judge').textContent=j;$('sub').textCon
 function loop(){raf=requestAnimationFrame(loop);
  if(state==='driving'){const el=performance.now()-startAt;pose(el/target);
   drillG.rotation.y-=0.55;screw.rotation.y-=0.55;
-  drillG.position.x=(Math.random()-0.5)*0.02;}
+  drillG.position.x=(Math.random()-0.5)*0.02;if(Math.random()<0.7)puff();}
+ for(let i=0;i<dustN;i++){if(dustPos[i*3+1]<=-4)continue;
+  dustVel[i][1]-=0.045;dustPos[i*3]+=dustVel[i][0]*0.016;dustPos[i*3+1]+=dustVel[i][1]*0.016;dustPos[i*3+2]+=dustVel[i][2]*0.016;
+  if(dustPos[i*3+1]<0.01)dustPos[i*3+1]=-5;}
+ dustGeo.attributes.position.needsUpdate=true;
  renderer.render(scene,camera);}
 loop();
 function startRound(){state='driving';target=1600+Math.random()*1100-round*60;
@@ -147,12 +185,12 @@ function startRound(){state='driving';target=1600+Math.random()*1100-round*60;
  $('judge').textContent='打ち込み中';$('sub').textContent='ツライチでタップ';$('ms').textContent='…';
  $('marker').style.left='50%';$('hint').textContent='今だと思ったらタップ';
  drillSnd.currentTime=0;drillSnd.play().catch(()=>{});
- timer=setTimeout(()=>stop(700),target+700);}
+ timer=setTimeout(()=>stop(700),target+700);if(typeof syncBtn==='function')syncBtn();}
 function stop(force){if(state!=='driving')return;clearTimeout(timer);
  const e=Math.max(-700,Math.min(700,force!==undefined?force:Math.round(performance.now()-startAt-target)));
  state='stopped';drillSnd.pause();pose(1+e/target);drillG.position.x=0;
  results.push(e);show(e);if(navigator.vibrate)navigator.vibrate(Math.abs(e)<=60?[30,40,30]:60);
- $('hint').textContent=round>=7?'タップで結果へ':'タップで次のビスへ';}
+ $('hint').textContent=round>=7?'タップで結果へ':'タップで次のビスへ';if(typeof syncBtn==='function')syncBtn();}
 function finish(){const avg=Math.round(results.reduce((a,b)=>a+Math.abs(b),0)/results.length);
  $('avg').textContent='平均誤差 '+avg+'ms';
  $('title').textContent=avg<=40?'称号：ツライチ職人':avg<=90?'称号：現場のエース':avg<=160?'称号：見習い大工':avg<=280?'称号：DIY初心者':'称号：ビス山の破壊者';
@@ -160,7 +198,16 @@ function finish(){const avg=Math.round(results.reduce((a,b)=>a+Math.abs(b),0)/re
  $('result').style.display='flex';state='done';}
 function reset(){round=0;results=[];state='ready';pose(0);$('result').style.display='none';
  $('count').textContent='ビス 1/8';$('judge').textContent='準備OK';$('sub').textContent='タップで打ち込み開始';
- $('ms').textContent='0 ms';$('marker').style.left='50%';$('hint').textContent='画面をタップ';}
+ $('ms').textContent='0 ms';$('marker').style.left='50%';$('hint').textContent='画面をタップ';if(typeof syncBtn==='function')syncBtn();}
+function syncBtn(){const b=$('action');
+ if(state==='ready'){b.textContent='打ち込む';b.classList.remove('stop');}
+ else if(state==='driving'){b.textContent='止める';b.classList.add('stop');}
+ else if(state==='stopped'){b.textContent=round>=7?'結果を見る':'次のビスへ';b.classList.remove('stop');}}
+let lastAct=0;function act(){const now=performance.now();if(now-lastAct<700)return;lastAct=now;if(state==='ready')startRound();
+ else if(state==='driving')stop();
+ else if(state==='stopped'){if(round>=7)finish();else{round++;$('count').textContent='ビス '+(round+1)+'/8';pose(0);setTimeout(startRound,80);}}
+ syncBtn();}
+$('action').addEventListener('pointerdown',ev=>{ev.stopPropagation();act();});
 stage.addEventListener('pointerdown',ev=>{if(ev.target.closest('button'))return;
  if(state==='ready')startRound();
  else if(state==='driving')stop();
