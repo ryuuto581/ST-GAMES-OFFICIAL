@@ -59,7 +59,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v3</span></h1>
+    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v4</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="editmode" type="button">編集モード</button><button id="refresh" type="button">更新する</button></div>
   </header>
   <div id="updated">読み込み中</div>
@@ -190,7 +190,8 @@ async function deleteRow(table, id, label) {
     method: "DELETE",
     headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, Prefer: "return=representation" }
   });
-  if (!res.ok) { alert("削除できませんでした"); return; }
+  const rows = await res.json().catch(function () { return []; });
+  if (!res.ok || !rows.length) { alert("削除できませんでした。権限設定が足りない可能性があります"); return; }
   refresh();
 }
 
