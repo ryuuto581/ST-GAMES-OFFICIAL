@@ -16,11 +16,13 @@
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   h1 { font-size: 22px; letter-spacing: .04em; }
   h1 .sub { display: block; font-size: 12px; color: #8b94a3; font-weight: normal; margin-top: 4px; letter-spacing: .08em; }
-  #refresh {
+  #refresh, #editmode {
     background: #1a212d; color: #e8ecf1; border: 1px solid #2c3646;
     border-radius: 10px; padding: 10px 18px; font-size: 14px; cursor: pointer;
   }
-  #refresh:active { background: #232d3d; }
+  #refresh:active, #editmode:active { background: #232d3d; }
+  #editmode.on { background: #5a2d2d; border-color: #8a4444; }
+  .del { background: #5a2d2d; color: #ffd7d7; border: 1px solid #8a4444; border-radius: 8px; padding: 5px 12px; font-size: 13px; cursor: pointer; white-space: nowrap; }
   #updated { color: #8b94a3; font-size: 12px; margin-top: 8px; }
   .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0; }
   @media (min-width: 640px) { .cards { grid-template-columns: repeat(4, 1fr); } }
@@ -57,8 +59,8 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>S.T.GAMES 管理者サイト<span class="sub">READ ONLY DASHBOARD v2</span></h1>
-    <button id="refresh" type="button">更新する</button>
+    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v3</span></h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="editmode" type="button">編集モード</button><button id="refresh" type="button">更新する</button></div>
   </header>
   <div id="updated">読み込み中</div>
 
@@ -88,7 +90,7 @@
   <div class="panel" id="himacha"><div class="empty">読み込み中</div></div>
 
   <footer>
-    この画面は見るだけです。記事やランキングの削除・編集はできません。<br>
+    削除は編集モードで暗証番号を入れたときだけできます。<br>
     稼働の丸は、リンク先に到達できたかどうかを表示しています。
   </footer>
 </div>
@@ -159,6 +161,15 @@ async function checkStatus() {
   }));
 }
 
+let unlocked = false;
+const PIN_HASH = "9c1a0c211b917823413777ea96869ee677845796ab965078676282024aa4abc0";
+
+function delBtn(table, id, label) {
+  if (!unlocked) return "";
+  return '<button class="del" type="button" data-table="' + table + '" data-id="' + id +
+    '" data-label="' + esc(label) + '">削除</button>';
+}
+
 function tableHTML(headers, rows) {
   if (!rows.length) return '<div class="empty">まだ何もありません</div>';
   let html = "<table><tr>" + headers.map(function (h, i) {
@@ -166,18 +177,54 @@ function tableHTML(headers, rows) {
   }).join("") + "</tr>";
   html += rows.map(function (r) {
     return "<tr>" + r.map(function (c, i) {
-      return "<td" + (i === r.length - 1 ? ' class="right"' : "") + ">" + esc(c) + "</td>";
+      const cell = (c && typeof c === "object") ? c.html : esc(c);
+      return "<td" + (i === r.length - 1 ? ' class="right"' : "") + ">" + cell + "</td>";
     }).join("") + "</tr>";
   }).join("");
   return html + "</table>";
+}
+
+async function deleteRow(table, id, label) {
+  if (!confirm("「" + label + "」を削除しますか？")) return;
+  const res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?id=eq." + id, {
+    method: "DELETE",
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, Prefer: "return=representation" }
+  });
+  if (!res.ok) { alert("削除できませんでした"); return; }
+  refresh();
+}
+
+document.addEventListener("click", function (e) {
+  const b = e.target.closest(".del");
+  if (b) deleteRow(b.dataset.table, b.dataset.id, b.dataset.label);
+});
+
+async function toggleEditMode() {
+  const btn = document.getElementById("editmode");
+  if (unlocked) {
+    unlocked = false;
+    btn.textContent = "編集モード";
+    btn.className = "";
+    loadData();
+    return;
+  }
+  const pin = prompt("運営認定の暗証番号を入力してください");
+  if (pin === null) return;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin.trim()));
+  const hex = [...new Uint8Array(buf)].map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  if (hex !== PIN_HASH) { alert("暗証番号が違います"); return; }
+  unlocked = true;
+  btn.textContent = "編集モード中（タップで終了）";
+  btn.className = "on";
+  loadData();
 }
 
 async function loadData() {
   const results = await Promise.allSettled([
     fetchTable("gise_articles", "select=id,title,author,likes&order=id.asc"),
     fetchTable("gise_reports", "select=id,title,reason,created_at&order=id.desc"),
-    fetchTable("charge_ranking", "select=name,score,pulled&order=score.desc"),
-    fetchTable("kaiyaku_ranking", "select=name,score&order=score.desc"),
+    fetchTable("charge_ranking", "select=id,name,score,pulled&order=score.desc"),
+    fetchTable("kaiyaku_ranking", "select=id,name,score&order=score.desc"),
     fetchTable("chat_queue", "select=user_id")
   ]);
   const val = function (i) { return results[i].status === "fulfilled" ? results[i].value : null; };
@@ -185,27 +232,27 @@ async function loadData() {
   const articles = val(0);
   document.getElementById("stat-articles").textContent = articles ? articles.length : "-";
   document.getElementById("articles").innerHTML = articles
-    ? tableHTML(["記事", "投稿者", "優秀"], articles.map(function (a) { return [a.title, a.author, a.likes]; }))
+    ? tableHTML(["記事", "投稿者", "優秀", ""], articles.map(function (a) { return [a.title, a.author, a.likes, { html: delBtn("gise_articles", a.id, a.title) }]; }))
     : '<div class="empty">読み込めませんでした</div>';
 
   const reports = val(1);
   document.getElementById("stat-reports").textContent = reports ? reports.length : "-";
   document.getElementById("reports").innerHTML = reports
-    ? tableHTML(["記事", "理由", "日時"], reports.map(function (r) {
-        return [r.title, r.reason, new Date(r.created_at).toLocaleString("ja-JP")];
+    ? tableHTML(["記事", "理由", "日時", ""], reports.map(function (r) {
+        return [r.title, r.reason, new Date(r.created_at).toLocaleString("ja-JP"), { html: delBtn("gise_reports", r.id, r.title) }];
       }))
     : '<div class="empty">読み込めませんでした</div>';
 
   const charge = val(2);
   document.getElementById("charge").innerHTML = charge
-    ? tableHTML(["名前", "抜いた%", "スコア"], charge.map(function (r) {
-        return [r.name, r.pulled + "%", r.score + "%"];
+    ? tableHTML(["名前", "抜いた%", "スコア", ""], charge.map(function (r) {
+        return [r.name, r.pulled + "%", r.score + "%", { html: delBtn("charge_ranking", r.id, r.name) }];
       }))
     : '<div class="empty">読み込めませんでした</div>';
 
   const kaiyaku = val(3);
   document.getElementById("kaiyaku").innerHTML = kaiyaku
-    ? tableHTML(["名前", "耐えた回数"], kaiyaku.map(function (r) { return [r.name, r.score + "回"]; }))
+    ? tableHTML(["名前", "耐えた回数", ""], kaiyaku.map(function (r) { return [r.name, r.score + "回", { html: delBtn("kaiyaku_ranking", r.id, r.name) }]; }))
     : '<div class="empty">読み込めませんでした</div>';
 
   const queue = val(4);
@@ -235,6 +282,7 @@ async function refresh() {
 }
 
 document.getElementById("refresh").addEventListener("click", refresh);
+document.getElementById("editmode").addEventListener("click", toggleEditMode);
 refresh();
 </script>
 </body>
