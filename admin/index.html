@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>S.T.GAMES 管理者サイト</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+    background: #0b0e13; color: #e8ecf1; min-height: 100vh;
+    padding: 20px 14px 48px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; letter-spacing: .04em; }
+  h1 .sub { display: block; font-size: 12px; color: #8b94a3; font-weight: normal; margin-top: 4px; letter-spacing: .08em; }
+  #refresh {
+    background: #1a212d; color: #e8ecf1; border: 1px solid #2c3646;
+    border-radius: 10px; padding: 10px 18px; font-size: 14px; cursor: pointer;
+  }
+  #refresh:active { background: #232d3d; }
+  #updated { color: #8b94a3; font-size: 12px; margin-top: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0; }
+  @media (min-width: 640px) { .cards { grid-template-columns: repeat(4, 1fr); } }
+  .card { background: #131922; border: 1px solid #232d3d; border-radius: 14px; padding: 14px; }
+  .card .num { font-size: 28px; font-weight: bold; line-height: 1.1; }
+  .card .label { font-size: 12px; color: #8b94a3; margin-top: 4px; }
+  h2 { font-size: 16px; margin: 26px 0 10px; letter-spacing: .05em; }
+  .panel { background: #131922; border: 1px solid #232d3d; border-radius: 14px; padding: 6px 14px; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 0; border-bottom: 1px solid #1d2532; flex-wrap: wrap;
+  }
+  .row:last-child { border-bottom: none; }
+  .name { font-size: 15px; font-weight: bold; }
+  .meta { font-size: 12px; color: #8b94a3; margin-top: 3px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #55606f; margin-right: 7px; vertical-align: middle; }
+  .dot.ok { background: #3ddc84; }
+  .dot.ng { background: #ff5c5c; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .links a {
+    color: #9fd0ff; text-decoration: none; font-size: 13px;
+    border: 1px solid #2c3646; border-radius: 8px; padding: 6px 12px; background: #1a212d;
+  }
+  .links a:active { background: #232d3d; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 9px 4px; border-bottom: 1px solid #1d2532; text-align: left; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  th { color: #8b94a3; font-size: 12px; font-weight: normal; }
+  .right { text-align: right; white-space: nowrap; }
+  .empty { color: #8b94a3; font-size: 13px; padding: 12px 0; }
+  footer { color: #55606f; font-size: 12px; margin-top: 30px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>S.T.GAMES 管理者サイト<span class="sub">READ ONLY DASHBOARD v1</span></h1>
+    <button id="refresh" type="button">更新する</button>
+  </header>
+  <div id="updated">読み込み中</div>
+
+  <div class="cards">
+    <div class="card"><div class="num" id="stat-games">-</div><div class="label">公開中の作品</div></div>
+    <div class="card"><div class="num" id="stat-articles">-</div><div class="label">偽ペディア記事</div></div>
+    <div class="card"><div class="num" id="stat-reports">-</div><div class="label">通報</div></div>
+    <div class="card"><div class="num" id="stat-queue">-</div><div class="label">ひまちゃ待機（運営含む）</div></div>
+  </div>
+
+  <h2>全作品</h2>
+  <div class="panel" id="games"></div>
+
+  <h2>偽ペディアの記事</h2>
+  <div class="panel" id="articles"><div class="empty">読み込み中</div></div>
+
+  <h2>通報</h2>
+  <div class="panel" id="reports"><div class="empty">読み込み中</div></div>
+
+  <h2>充電100% ランキング</h2>
+  <div class="panel" id="charge"><div class="empty">読み込み中</div></div>
+
+  <h2>解約拒否拒否 ランキング</h2>
+  <div class="panel" id="kaiyaku"><div class="empty">読み込み中</div></div>
+
+  <h2>ひまちゃ待機</h2>
+  <div class="panel" id="himacha"><div class="empty">読み込み中</div></div>
+
+  <footer>
+    この画面は見るだけです。記事やランキングの削除・編集はできません。<br>
+    稼働の丸は、リンク先に到達できたかどうかを表示しています。
+  </footer>
+</div>
+
+<script>
+const SUPABASE_URL = "https://mbeixibsorpgujehjgpq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_oP6-u9nRNSaORhtZMms5gg_9dApc2RE";
+
+const GAMES = [
+  { name: "ひまちゃ", note: "匿名1対1チャット", url: "https://st-0701.github.io/Anonymous-chat/",
+    github: "https://github.com/st-0701/Anonymous-chat", plicy: "https://plicy.net/GamePlay/244749" },
+  { name: "偽ペディア", note: "全部嘘の百科事典", url: "https://st-0701.github.io/gise-pedia/",
+    github: "https://github.com/st-0701/gise-pedia", plicy: "https://plicy.net/GamePlay/244590" },
+  { name: "もしも90度をピッタリ作れたら", note: "直角を作るゲーム", url: "https://st-0701.github.io/angle90/",
+    github: "https://github.com/st-0701/angle90", plicy: "https://plicy.net/GamePlay/244592" },
+  { name: "充電100%ちょうどで抜け", note: "ランキングあり", url: "https://st-0701.github.io/charge-100/",
+    github: "https://github.com/st-0701/charge-100", plicy: "https://plicy.net/GamePlay/244589" },
+  { name: "解約拒否拒否ゲーム", note: "ランキングあり", url: "https://st-0701.github.io/kaiyaku/",
+    github: "https://github.com/st-0701/kaiyaku", plicy: "https://plicy.net/GamePlay/244591" },
+  { name: "ネジ締め3D", note: "TORQUE MASTER 3D", url: "https://st-0701.github.io/BORUTO/",
+    github: "https://github.com/st-0701/BORUTO" },
+  { name: "もしもビスをツライチで止められたら", note: "3D版", url: "https://st-0701.github.io/ST-GAMES-OFFICIAL/tsuraichi/?v=5",
+    github: "https://github.com/st-0701/ST-GAMES-OFFICIAL" },
+  { name: "AI門番を説得しろ", note: "言葉で説得するゲーム", url: "https://st-0701.github.io/ST-GAMES-OFFICIAL/settoku/",
+    github: "https://github.com/st-0701/ST-GAMES-OFFICIAL" },
+  { name: "ねばーるゲーム", note: "納豆を混ぜるゲーム", url: "https://st-0701.github.io/nattou/",
+    github: "https://github.com/st-0701/nattou" },
+  { name: "公式ホームページ", note: "S.T.GAMES公式", url: "https://st-0701.github.io/ST-GAMES-OFFICIAL/",
+    github: "https://github.com/st-0701/ST-GAMES-OFFICIAL" },
+  { name: "個人サイト", note: "リンク集", url: "https://st-0701.github.io/",
+    github: "https://github.com/st-0701/st-0701.github.io" }
+];
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+async function fetchTable(table, query) {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?" + query, {
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+  });
+  if (!res.ok) throw new Error(table + " " + res.status);
+  return res.json();
+}
+
+function renderGames() {
+  const box = document.getElementById("games");
+  box.innerHTML = GAMES.map(function (g, i) {
+    let links = '<a href="' + g.url + '" target="_blank" rel="noopener">開く</a>';
+    if (g.github) links += '<a href="' + g.github + '" target="_blank" rel="noopener">GitHub</a>';
+    if (g.plicy) links += '<a href="' + g.plicy + '" target="_blank" rel="noopener">PLiCy</a>';
+    return '<div class="row"><div><div class="name"><span class="dot" id="dot-' + i + '"></span>' +
+      esc(g.name) + '</div><div class="meta">' + esc(g.note) + '</div></div>' +
+      '<div class="links">' + links + "</div></div>";
+  }).join("");
+  document.getElementById("stat-games").textContent = GAMES.length;
+}
+
+async function checkStatus() {
+  await Promise.all(GAMES.map(async function (g, i) {
+    const dot = document.getElementById("dot-" + i);
+    try {
+      await fetch(g.url, { mode: "no-cors", cache: "no-store" });
+      dot.className = "dot ok";
+    } catch (e) {
+      dot.className = "dot ng";
+    }
+  }));
+}
+
+function tableHTML(headers, rows) {
+  if (!rows.length) return '<div class="empty">まだ何もありません</div>';
+  let html = "<table><tr>" + headers.map(function (h, i) {
+    return "<th" + (i === headers.length - 1 ? ' class="right"' : "") + ">" + esc(h) + "</th>";
+  }).join("") + "</tr>";
+  html += rows.map(function (r) {
+    return "<tr>" + r.map(function (c, i) {
+      return "<td" + (i === r.length - 1 ? ' class="right"' : "") + ">" + esc(c) + "</td>";
+    }).join("") + "</tr>";
+  }).join("");
+  return html + "</table>";
+}
+
+async function loadData() {
+  const results = await Promise.allSettled([
+    fetchTable("gise_articles", "select=id,title,author,likes&order=id.asc"),
+    fetchTable("gise_reports", "select=id,title,reason,created_at&order=id.desc"),
+    fetchTable("charge_ranking", "select=name,score,pulled&order=score.desc"),
+    fetchTable("kaiyaku_ranking", "select=name,score&order=score.desc"),
+    fetchTable("chat_queue", "select=user_id")
+  ]);
+  const val = function (i) { return results[i].status === "fulfilled" ? results[i].value : null; };
+
+  const articles = val(0);
+  document.getElementById("stat-articles").textContent = articles ? articles.length : "-";
+  document.getElementById("articles").innerHTML = articles
+    ? tableHTML(["記事", "投稿者", "優秀"], articles.map(function (a) { return [a.title, a.author, a.likes]; }))
+    : '<div class="empty">読み込めませんでした</div>';
+
+  const reports = val(1);
+  document.getElementById("stat-reports").textContent = reports ? reports.length : "-";
+  document.getElementById("reports").innerHTML = reports
+    ? tableHTML(["記事", "理由", "日時"], reports.map(function (r) {
+        return [r.title, r.reason, new Date(r.created_at).toLocaleString("ja-JP")];
+      }))
+    : '<div class="empty">読み込めませんでした</div>';
+
+  const charge = val(2);
+  document.getElementById("charge").innerHTML = charge
+    ? tableHTML(["名前", "抜いた%", "スコア"], charge.map(function (r) {
+        return [r.name, r.pulled + "%", r.score + "%"];
+      }))
+    : '<div class="empty">読み込めませんでした</div>';
+
+  const kaiyaku = val(3);
+  document.getElementById("kaiyaku").innerHTML = kaiyaku
+    ? tableHTML(["名前", "耐えた回数"], kaiyaku.map(function (r) { return [r.name, r.score + "回"]; }))
+    : '<div class="empty">読み込めませんでした</div>';
+
+  const queue = val(4);
+  if (queue) {
+    let amame = 0, nigame = 0;
+    queue.forEach(function (q) {
+      if (String(q.user_id).endsWith("::amame")) amame++;
+      else if (String(q.user_id).endsWith("::nigame")) nigame++;
+    });
+    document.getElementById("stat-queue").textContent = queue.length;
+    document.getElementById("himacha").innerHTML = tableHTML(
+      ["部屋", "待機人数（運営含む）"],
+      [["甘め", amame + "人"], ["苦め", nigame + "人"]]
+    );
+  } else {
+    document.getElementById("stat-queue").textContent = "-";
+    document.getElementById("himacha").innerHTML = '<div class="empty">読み込めませんでした</div>';
+  }
+}
+
+async function refresh() {
+  document.getElementById("updated").textContent = "更新中";
+  renderGames();
+  await Promise.all([loadData(), checkStatus()]);
+  document.getElementById("updated").textContent =
+    "最終更新 " + new Date().toLocaleString("ja-JP");
+}
+
+document.getElementById("refresh").addEventListener("click", refresh);
+refresh();
+</script>
+</body>
+</html>
