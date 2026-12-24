@@ -360,6 +360,39 @@
   @media (prefers-reduced-motion: reduce) {
     .box-btn, #resultPanel, #resultPanel::after, h1, .vault-zone::before { animation: none; }
   }
+
+  /* ===== v7 参考サイトから取り入れ ===== */
+  #timeGreet { text-align: center; color: #c6d0e0; font-size: 13px; letter-spacing: .14em;
+    margin: -6px 0 4px; text-shadow: 0 2px 8px #000; }
+  #mineStatus { display: none; text-align: center; font-size: 13.5px; line-height: 1.8;
+    color: #f0d48a; background: rgba(10,14,22,.8); border: 1px solid #c9a95977;
+    border-radius: 14px; padding: 10px 14px; margin-top: 14px; backdrop-filter: blur(4px); }
+  .prompt-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .prompt-chip { font-size: 12.5px; color: #e8cf8d; background: rgba(201,169,89,.12);
+    border: 1px dashed #c9a95988; border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    font-family: inherit; }
+  .prompt-chip:active { background: rgba(201,169,89,.32); }
+  .wax {
+    position: absolute; right: 18px; bottom: 12px; width: 50px; height: 50px; border-radius: 48% 52% 55% 45%;
+    background: radial-gradient(circle at 36% 32%, #c94f42, #8e241c 62%, #64150f);
+    box-shadow: 0 6px 14px rgba(0,0,0,.4), inset 0 0 0 3px rgba(255,190,170,.28), inset 0 -6px 10px rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center;
+    color: #f6d9c8; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 24px; font-weight: bold; transform: rotate(-8deg); pointer-events: none;
+  }
+  #resultPanel { padding-bottom: 74px; }
+  #resultRarity { color: #b8860b; letter-spacing: .3em; font-size: 15px; margin-top: 10px; }
+  .stamp-book { display: flex; gap: 10px; margin: 6px 0 14px; }
+  .stamp-slot { flex: 1; text-align: center; padding: 10px 2px 8px; border-radius: 12px;
+    border: 1.5px dashed #c9a95955; color: #8fa0b8; font-size: 12px; }
+  .stamp-slot .seal { width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 50%;
+    border: 2px solid #44536e; display: flex; align-items: center; justify-content: center;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 17px; color: #5b6d8c; }
+  .stamp-slot.got { border-style: solid; border-color: #c9a959; color: #f0d48a;
+    background: rgba(201,169,89,.1); }
+  .stamp-slot.got .seal { border-color: #c94f42; color: #ffb3a3;
+    background: radial-gradient(circle at 36% 32%, rgba(201,79,66,.85), rgba(100,21,15,.9));
+    transform: rotate(-7deg); }
 </style>
 </head>
 <body>
@@ -396,7 +429,9 @@
 
   <section class="panel" id="resultPanel">
     <span class="result-kind" id="resultKind">ひとこと</span><span class="op-badge" id="resultOp" style="display:none">運営の預け物</span>
+    <p id="resultRarity"></p>
     <p id="resultIntro"></p>
+    <div class="wax">金</div>
     <p id="resultBody"></p>
     <p id="resultMeta"></p>
     <div class="result-actions">
@@ -454,7 +489,7 @@
   </nav>
 
   <footer>
-    みんなの貸金庫 v6<br>
+    みんなの貸金庫 v7<br>
     <a href="https://st-0701.github.io/ST-GAMES-OFFICIAL/">S.T.GAMES 公式ホームページ</a><br>
     画像：Pexels ／ 音：Freesound（CC0）
   </footer>
@@ -640,6 +675,8 @@ async function depositShared(mine) {
     body: JSON.stringify(mine)
   });
   if (!ins.ok) throw new Error("insert failed");
+  const rows = await ins.json().catch(() => []);
+  return rows.length ? rows[0].id : null;
 }
 async function claimShared(cand) {
   const patch = await fetch(SB_URL + "/rest/v1/kinko_items?id=eq." + cand.id + "&claimed=eq.false", {
@@ -656,8 +693,10 @@ function candidatesLocal() {
 }
 function depositLocal(mine) {
   const pool = localPool();
-  pool.push(Object.assign({ id: "local-" + Date.now(), created_at: new Date().toISOString(), is_operator: false }, mine));
+  const item = Object.assign({ id: "local-" + Date.now(), created_at: new Date().toISOString(), is_operator: false }, mine);
+  pool.push(item);
   saveJSON("kinko-local-pool", pool);
+  return item.id;
 }
 function claimLocal(cand) {
   const pool = localPool();
@@ -700,6 +739,7 @@ function showResult(got) {
   lastResult = got;
   $("resultKind").textContent = got.kind;
   $("resultOp").style.display = got.is_operator ? "inline-block" : "none";
+  $("resultRarity").textContent = { "ひとこと": "★", "願い": "★★", "秘密": "★★★", "宝物": "★★★★★" }[got.kind] || "";
   $("resultIntro").innerHTML = authorHTML(got.author, got.is_operator) + "が置いていったものです……";
   $("resultBody").textContent = got.body;
   const fmtDT = d => new Date(d).toLocaleString("ja-JP",
@@ -717,6 +757,7 @@ function showResult(got) {
     is_operator: !!got.is_operator, opened_at: new Date().toISOString() });
   saveJSON("kinko-history", h.slice(0, 20));
   renderHistory();
+  renderStampBook();
   loadStats();
 }
 
@@ -801,7 +842,8 @@ $("exchangeBtn").onclick = async () => {
   try {
     if (mode === "checking") await loadStats();
     const candidates = mode === "shared" ? await fetchCandidatesShared() : candidatesLocal();
-    if (mode === "shared") await depositShared(mine); else depositLocal(mine);
+    const mineId = mode === "shared" ? await depositShared(mine) : depositLocal(mine);
+    if (mineId != null) saveJSON("kinko-mine", { id: mineId, kind: mine.kind, mode: mode });
     const wait = Math.max(0, 1400 - (Date.now() - started));
     await new Promise(res => setTimeout(res, wait));
     playSound("slam", 0.85);
@@ -860,7 +902,8 @@ $("reportBtn").onclick = async () => {
   }
 };
 
-loadStats().then(restorePending);
+renderStampBook();
+loadStats().then(() => { restorePending(); checkMine(); });
 
 // ---------- v6: 金の塵・縦書き・きらめき ----------
 (function () {
@@ -905,6 +948,76 @@ function sparkleBurst(btn) {
     s.style.animationDelay = (Math.random() * .18) + "s";
     box.appendChild(s); setTimeout(() => s.remove(), 1400);
   }
+}
+
+// ---------- v7: お題・時間帯・郵便受け・スタンプ帳 ----------
+const PROMPTS = [
+  "今夜、誰かに伝えたいことは", "最近うれしかった小さなことは",
+  "未来の自分への伝言は", "眠れない夜に考えることは",
+  "誰にも言ってない小さな秘密は", "明日がんばりたいことは",
+  "今いちばん欲しいものは", "忘れられない景色は",
+  "ありがとうと言いたい相手は", "今の気分を一言で言うと"
+];
+(function () {
+  const day = Math.floor(Date.now() / 86400000);
+  const row = document.createElement("div"); row.className = "prompt-row";
+  for (let i = 0; i < 3; i++) {
+    const p = PROMPTS[(day + i * 3) % PROMPTS.length];
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "prompt-chip"; b.textContent = p;
+    b.onclick = () => {
+      const input = $("bodyInput");
+      input.value = p + "、";
+      $("charCount").textContent = input.value.length;
+      input.focus();
+    };
+    row.appendChild(b);
+  }
+  const kinds = $("kinds"); kinds.parentNode.insertBefore(row, kinds.nextSibling);
+  const greet = document.createElement("p"); greet.id = "timeGreet";
+  const h = new Date().getHours();
+  greet.textContent = h < 5 ? "深夜の金庫は、静かに開いています"
+    : h < 10 ? "朝の金庫は、少し冷たい空気です"
+    : h < 17 ? "昼下がりの金庫は、ゆっくり眠っています"
+    : h < 22 ? "夕方から夜の金庫は、いちばん賑わいます"
+    : "夜更けの金庫は、秘密が集まります";
+  document.querySelector(".lead").after(greet);
+  const mine = document.createElement("div"); mine.id = "mineStatus";
+  document.querySelector(".stats").after(mine);
+})();
+async function checkMine() {
+  const mine = loadJSON("kinko-mine", null);
+  const el = $("mineStatus"); if (!mine || !el) return;
+  try {
+    let claimed = null;
+    if (mine.mode === "shared" && mode === "shared") {
+      const r = await fetch(SB_URL + "/rest/v1/kinko_items?select=claimed,claimed_at&id=eq." + mine.id,
+        { headers: HEADERS });
+      if (!r.ok) return;
+      const rows = await r.json(); if (!rows.length) return;
+      claimed = rows[0].claimed;
+    } else if (mine.mode === "local" && mode === "local") {
+      claimed = !localPool().some(x => x.id === mine.id);
+    } else return;
+    el.style.display = "block";
+    el.textContent = claimed
+      ? "あなたが預けた「" + mine.kind + "」は、知らない誰かが開けました。"
+      : "あなたが預けた「" + mine.kind + "」は、金庫の中で次の誰かを待っています。";
+  } catch (e) {}
+}
+function renderStampBook() {
+  const panel = $("history"); if (!panel) return;
+  let book = $("stampBook");
+  if (!book) {
+    book = document.createElement("div"); book.id = "stampBook"; book.className = "stamp-book";
+    panel.parentNode.insertBefore(book, panel);
+  }
+  const h = history();
+  book.innerHTML = ["ひとこと", "秘密", "願い", "宝物"].map(k => {
+    const n = h.filter(x => x.kind === k).length;
+    return '<div class="stamp-slot' + (n ? " got" : "") + '">' +
+      '<div class="seal">' + k[0] + '</div>' + k + (n ? " ×" + n : "") + '</div>';
+  }).join("");
 }
 </script>
 </body>
