@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>みんなの貸金庫｜預けて、誰かのを開ける</title>
+<title>みんなの貸金庫｜預けて、箱を選ぶ</title>
 <meta name="description" content="自分のひとこと・秘密・願い・宝物を1つ預けると、知らない誰かが預けたものがランダムで1つ出てくる交換型の貸金庫。登録不要。">
 <meta property="og:title" content="みんなの貸金庫">
-<meta property="og:description" content="預けて、誰かのを開ける。知らない誰かの預け物が出てくる交換型の貸金庫。">
+<meta property="og:description" content="預けて、箱を選ぶ。知らない誰かの預け物が出てくる交換型の貸金庫。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/">
 <style>
@@ -113,6 +113,52 @@
   .btn:disabled { opacity: .5; cursor: default; }
   #reportMsg { font-size: 13px; color: #aeb8c8; margin-top: 12px; line-height: 1.7; }
 
+  #choicePanel { display: none; border-color: #c9a959; text-align: center; }
+  .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .box-btn { background: none; border: none; cursor: pointer; color: #e8ecf1; padding: 4px 0 2px;
+    font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  .box-btn:disabled { cursor: default; }
+  .box3d { position: relative; height: 104px; perspective: 420px; }
+  .box-glow { position: absolute; left: 12%; right: 12%; top: 16px; height: 44px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, #ffe9a8 0%, #f0c75e88 45%, transparent 72%);
+    opacity: 0; transition: opacity .7s ease .25s; }
+  .box-body { position: absolute; left: 4%; right: 4%; bottom: 8px; height: 62px; border-radius: 7px;
+    box-shadow: inset 0 -14px 22px rgba(0,0,0,.45), inset 0 3px 6px rgba(255,255,255,.28), 0 12px 20px rgba(0,0,0,.5);
+    transition: filter .5s ease; }
+  .box-lid { position: absolute; left: 0; right: 0; top: 24px; height: 24px; border-radius: 7px; z-index: 3;
+    transform-origin: 50% 0%; transition: transform .85s cubic-bezier(.25,.9,.3,1.15);
+    box-shadow: inset 0 -8px 14px rgba(0,0,0,.4), inset 0 3px 5px rgba(255,255,255,.35), 0 6px 12px rgba(0,0,0,.45); }
+  .box-btn.open .box-lid { transform: rotateX(-78deg) translateY(-4px); }
+  .box-btn.open .box-glow { opacity: 1; }
+  .box-btn.open .box-body { filter: brightness(1.18); }
+  .box-btn.taken { opacity: .38; }
+  .box-btn.shake .box3d { animation: boxShake .45s ease; }
+  @keyframes boxShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 55%{transform:translateX(5px)} 80%{transform:translateX(-3px)} }
+  .box-wood .box-body, .box-wood .box-lid {
+    background:
+      repeating-linear-gradient(0deg, transparent 0 19px, rgba(60,32,8,.55) 19px 21px),
+      repeating-linear-gradient(93deg, #9a6530 0 14px, #8a5527 14px 28px, #a26d36 28px 42px); }
+  .box-metal .box-body, .box-metal .box-lid {
+    background:
+      radial-gradient(circle at 10% 22%, #d7dee9 2.5px, transparent 3.5px),
+      radial-gradient(circle at 90% 22%, #d7dee9 2.5px, transparent 3.5px),
+      radial-gradient(circle at 10% 82%, #d7dee9 2.5px, transparent 3.5px),
+      radial-gradient(circle at 90% 82%, #d7dee9 2.5px, transparent 3.5px),
+      linear-gradient(160deg, #6d7d94, #39465e 55%, #232e42); }
+  .box-gift .box-body, .box-gift .box-lid {
+    background:
+      linear-gradient(90deg, transparent 42%, #f0d48a 42% 58%, transparent 58%),
+      linear-gradient(160deg, #8a5aa8, #5d3a7d 60%, #40265c); }
+  .box-gold .box-body, .box-gold .box-lid {
+    background:
+      radial-gradient(circle at 22% 30%, #fff3c4 2px, transparent 3px),
+      radial-gradient(circle at 74% 58%, #fff3c4 2px, transparent 3px),
+      radial-gradient(circle at 52% 82%, #ffe9a8 1.6px, transparent 2.6px),
+      linear-gradient(160deg, #e8cf8d, #c9a959 52%, #8a6d2f); }
+  .box-label { font-size: 13px; margin-top: 7px; color: #c6d0e0; }
+  .box-kind { display: inline-block; margin-top: 5px; font-size: 11px; color: #f0d48a;
+    border: 1px solid #c9a95977; border-radius: 999px; padding: 2px 10px; }
+  #resultIntro { font-size: 15px; color: #f0d48a; margin-top: 14px; letter-spacing: .04em; }
   .history-item { border-bottom: 1px solid #22304a; padding: 12px 0; }
   .history-item:last-child { border-bottom: none; }
   .history-item .hb { font-size: 15px; line-height: 1.7; word-break: break-word; }
@@ -132,7 +178,7 @@
 <div class="wrap">
   <div class="brand">S.T.GAMES</div>
   <h1>みんなの貸金庫</h1>
-  <p class="lead">自分の預け物を<b>1つ</b>入れると、<br>知らない誰かの預け物が<b>1つ</b>出てくる。</p>
+  <p class="lead">自分の預け物を<b>1つ</b>入れると、<b>3つの箱</b>が出てくる。<br>選んだ箱の中身は、知らない誰かの預け物。</p>
 
   <div class="vault-zone">
     <div class="vault" id="vault" aria-hidden="true">
@@ -153,8 +199,16 @@
   </div>
   <div id="modeBanner"></div>
 
+  <section class="panel" id="choicePanel">
+    <h2>3つの箱から1つ選んで</h2>
+    <p class="sub">選んだ箱が開きます。選ばなかった箱は金庫に戻ります。</p>
+    <div class="choice-grid" id="choiceGrid"></div>
+    <p id="choiceMsg" style="font-size:13px;color:#ffb3b3;margin-top:12px;line-height:1.7"></p>
+  </section>
+
   <section class="panel" id="resultPanel">
     <span class="result-kind" id="resultKind">ひとこと</span><span class="op-badge" id="resultOp" style="display:none">運営の預け物</span>
+    <p id="resultIntro"></p>
     <p id="resultBody"></p>
     <p id="resultMeta"></p>
     <div class="result-actions">
@@ -180,7 +234,7 @@
     <label for="authorInput">名前（任意）</label>
     <input type="text" id="authorInput" maxlength="12" placeholder="名無し">
     <label class="agree"><input type="checkbox" id="agreeBox"><span>個人情報・連絡先・人を傷つける内容は入れません。預けた内容は、知らない誰か1人に開けられます。</span></label>
-    <button id="exchangeBtn" type="button">預けて、誰かのを開ける</button>
+    <button id="exchangeBtn" type="button">預けて、箱を選ぶ</button>
     <p id="formError"></p>
   </section>
 
@@ -196,7 +250,7 @@
   <details>
     <summary>ルールと注意</summary>
     <ul>
-      <li>預けると、金庫の中からランダムに1つ出てきます。出てきた預け物は金庫から無くなります。</li>
+      <li>預けると、金庫の中から3つの箱が出てきます。選んだ1つが開き、その預け物は金庫から無くなります。選ばなかった箱は金庫に戻ります。</li>
       <li>自分の預け物がすぐ自分に戻ることはありません。</li>
       <li>住所・電話番号・メールアドレス・SNSのIDなど、個人情報や連絡先は入れないでください。</li>
       <li>本当の秘密、パスワード、大切な情報は預けないでください。遊びのための金庫です。</li>
@@ -212,7 +266,7 @@
   </nav>
 
   <footer>
-    みんなの貸金庫 v3<br>
+    みんなの貸金庫 v4<br>
     <a href="https://st-0701.github.io/ST-GAMES-OFFICIAL/">S.T.GAMES 公式ホームページ</a>
   </footer>
 </div>
@@ -254,11 +308,14 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function authorHTML(author) {
+function authorHTML(author, isOperator) {
   const a = String(author || "名無し");
   if (a.endsWith("/official")) {
     return esc(a.slice(0, -"/official".length) || "名無し") +
       '<span class="check" title="公式マーク">\u2713</span>';
+  }
+  if (isOperator && a === "museAI公式") {
+    return esc(a) + '<span class="check" title="公式マーク">\u2713</span>';
   }
   return esc(a);
 }
@@ -309,7 +366,7 @@ function renderHistory() {
   $("historyActions").style.display = h.length ? "flex" : "none";
   $("history").innerHTML = h.length ? h.map(x =>
     '<div class="history-item"><div class="hb">' + esc(x.body) + '</div>' +
-    '<div class="hm">' + esc(x.kind) + "｜" + authorHTML(x.author) +
+    '<div class="hm">' + esc(x.kind) + "｜" + authorHTML(x.author, x.is_operator) +
     (x.is_operator ? "｜運営の預け物" : "") + "｜" +
     new Date(x.opened_at).toLocaleString("ja-JP") + "</div></div>").join("")
     : '<div class="empty">まだ開けていません。最初の1つを預けてみよう。</div>';
@@ -411,52 +468,162 @@ function showError(msg) {
   el.style.display = msg ? "block" : "none";
 }
 
-// ---------- exchange: shared vault ----------
-async function exchangeShared(mine) {
+// ---------- exchange: 3 boxes ----------
+let pendingCandidates = [];
+let choosing = false;
+
+async function fetchCandidatesShared() {
   const r = await fetch(SB_URL +
     "/rest/v1/kinko_items?select=id,kind,body,author,is_operator,created_at,reports&claimed=eq.false&order=created_at.asc&limit=30",
     { headers: HEADERS });
   if (!r.ok) throw new Error("fetch failed");
-  const candidates = await r.json();
-
+  const rows = await r.json();
+  return rows.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+}
+async function depositShared(mine) {
   const ins = await fetch(SB_URL + "/rest/v1/kinko_items", {
     method: "POST",
     headers: Object.assign({}, HEADERS, { Prefer: "return=representation" }),
     body: JSON.stringify(mine)
   });
   if (!ins.ok) throw new Error("insert failed");
-
-  if (!candidates.length) return null;
-  const shuffled = candidates.slice().sort(() => Math.random() - 0.5);
-  for (const cand of shuffled.slice(0, 4)) {
-    const patch = await fetch(SB_URL + "/rest/v1/kinko_items?id=eq." + cand.id + "&claimed=eq.false", {
-      method: "PATCH",
-      headers: Object.assign({}, HEADERS, { Prefer: "return=representation" }),
-      body: JSON.stringify({ claimed: true, claimed_at: new Date().toISOString() })
-    });
-    if (!patch.ok) continue;
-    const rows = await patch.json().catch(() => []);
-    if (rows.length) return rows[0];
-  }
-  return "retry";
 }
-
-// ---------- exchange: local trial ----------
-function exchangeLocal(mine) {
+async function claimShared(cand) {
+  const patch = await fetch(SB_URL + "/rest/v1/kinko_items?id=eq." + cand.id + "&claimed=eq.false", {
+    method: "PATCH",
+    headers: Object.assign({}, HEADERS, { Prefer: "return=representation" }),
+    body: JSON.stringify({ claimed: true, claimed_at: new Date().toISOString() })
+  });
+  if (!patch.ok) return null;
+  const rows = await patch.json().catch(() => []);
+  return rows.length ? rows[0] : null;
+}
+function candidatesLocal() {
+  return localPool().slice().sort(() => Math.random() - 0.5).slice(0, 3);
+}
+function depositLocal(mine) {
   const pool = localPool();
-  let got = null;
-  if (pool.length) {
-    const idx = Math.floor(Math.random() * pool.length);
-    got = pool.splice(idx, 1)[0];
-  }
   pool.push(Object.assign({ id: "local-" + Date.now(), created_at: new Date().toISOString(), is_operator: false }, mine));
   saveJSON("kinko-local-pool", pool);
-  saveJSON("kinko-local-exchanges", localExchanges() + (got ? 1 : 0));
+}
+function claimLocal(cand) {
+  const pool = localPool();
+  const idx = pool.findIndex(x => x.id === cand.id);
+  if (idx < 0) return null;
+  const got = pool.splice(idx, 1)[0];
+  saveJSON("kinko-local-pool", pool);
+  saveJSON("kinko-local-exchanges", localExchanges() + 1);
   return got;
 }
 
+const BOX_CLASS = { "ひとこと": "box-wood", "秘密": "box-metal", "願い": "box-gift", "宝物": "box-gold" };
+function showChoices(candidates) {
+  pendingCandidates = candidates;
+  saveJSON("kinko-pending", { mode: mode, ids: candidates.map(c => c.id), kinds: candidates.map(c => c.kind) });
+  $("choiceGrid").innerHTML = candidates.map((c, i) =>
+    '<button class="box-btn" type="button" data-idx="' + i + '">' +
+      '<div class="box3d ' + (BOX_CLASS[c.kind] || "box-wood") + '">' +
+        '<div class="box-glow"></div><div class="box-body"></div><div class="box-lid"></div>' +
+      '</div>' +
+      '<div class="box-label">箱' + (i + 1) + '</div>' +
+      '<span class="box-kind">' + esc(c.kind) + '</span>' +
+    '</button>').join("");
+  $("choiceMsg").textContent = "";
+  $("choicePanel").style.display = "block";
+  $("exchangeBtn").disabled = true;
+  statusEl.textContent = "箱を選んでください";
+  $("choicePanel").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function clearPending() {
+  pendingCandidates = [];
+  saveJSON("kinko-pending", null);
+  $("choicePanel").style.display = "none";
+  $("exchangeBtn").disabled = false;
+}
+
+function showResult(got) {
+  vault.classList.add("open");
+  statusEl.textContent = "開きました";
+  lastResult = got;
+  $("resultKind").textContent = got.kind;
+  $("resultOp").style.display = got.is_operator ? "inline-block" : "none";
+  $("resultIntro").innerHTML = authorHTML(got.author, got.is_operator) + "が置いていったものです……";
+  $("resultBody").textContent = got.body;
+  const fmtDT = d => new Date(d).toLocaleString("ja-JP",
+    { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  $("resultMeta").innerHTML = "預けた人：" + authorHTML(got.author, got.is_operator) +
+    (got.created_at ? "<br>預けられた日時：" + fmtDT(got.created_at) : "") +
+    "<br>開けた日時：" + fmtDT(Date.now());
+  $("reportBtn").disabled = false;
+  $("reportMsg").textContent = "";
+  $("resultPanel").style.display = "block";
+  $("resultPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+  const h = history();
+  h.unshift({ kind: got.kind, body: got.body, author: got.author,
+    is_operator: !!got.is_operator, opened_at: new Date().toISOString() });
+  saveJSON("kinko-history", h.slice(0, 20));
+  renderHistory();
+  loadStats();
+}
+
+$("choiceGrid").addEventListener("click", async e => {
+  const btn = e.target.closest(".box-btn");
+  if (!btn || choosing || btn.disabled) return;
+  const cand = pendingCandidates[Number(btn.dataset.idx)];
+  if (!cand) return;
+  choosing = true;
+  document.querySelectorAll(".box-btn").forEach(b => b.disabled = true);
+  try {
+    const got = mode === "shared" ? await claimShared(cand) : claimLocal(cand);
+    if (!got) {
+      btn.classList.add("shake", "taken");
+      btn.querySelector(".box-label").textContent = "空でした";
+      $("choiceMsg").textContent = "その箱は先に開けられていました。別の箱を選んでください。";
+      clunk(140, 0.2, 0.1);
+      const rest = [...document.querySelectorAll(".box-btn")].filter(b => !b.classList.contains("taken"));
+      if (rest.length) rest.forEach(b => b.disabled = false);
+      else {
+        $("choiceMsg").textContent = "箱が全部空でした。預け物は金庫に入っています。もう1つ預けると、また選べます。";
+        setTimeout(clearPending, 1600);
+      }
+      choosing = false;
+      return;
+    }
+    btn.classList.add("open");
+    gachaSound();
+    statusEl.textContent = "開いています…";
+    await new Promise(res => setTimeout(res, 1000));
+    clearPending();
+    showResult(got);
+  } catch (err) {
+    $("choiceMsg").textContent = "金庫に接続できませんでした。もう一度箱を押してください。";
+    document.querySelectorAll(".box-btn:not(.taken)").forEach(b => b.disabled = false);
+  }
+  choosing = false;
+});
+
+async function restorePending() {
+  const p = loadJSON("kinko-pending", null);
+  if (!p || !Array.isArray(p.ids) || !p.ids.length || p.mode !== mode) return;
+  try {
+    let candidates = [];
+    if (mode === "shared") {
+      const r = await fetch(SB_URL +
+        "/rest/v1/kinko_items?select=id,kind,body,author,is_operator,created_at,reports&claimed=eq.false&id=in.(" +
+        p.ids.join(",") + ")", { headers: HEADERS });
+      if (!r.ok) return;
+      candidates = await r.json();
+    } else {
+      const pool = localPool();
+      candidates = p.ids.map(id => pool.find(x => x.id === id)).filter(Boolean);
+    }
+    if (candidates.length) showChoices(candidates);
+    else saveJSON("kinko-pending", null);
+  } catch (e) {}
+}
+
 $("exchangeBtn").onclick = async () => {
-  if (busy) return;
+  if (busy || pendingCandidates.length) return;
   const body = $("bodyInput").value.trim();
   const err = validate(body);
   if (err) { showError(err); return; }
@@ -479,7 +646,8 @@ $("exchangeBtn").onclick = async () => {
   const started = Date.now();
   try {
     if (mode === "checking") await loadStats();
-    const got = mode === "shared" ? await exchangeShared(mine) : exchangeLocal(mine);
+    const candidates = mode === "shared" ? await fetchCandidatesShared() : candidatesLocal();
+    if (mode === "shared") await depositShared(mine); else depositLocal(mine);
     const wait = Math.max(0, 1400 - (Date.now() - started));
     await new Promise(res => setTimeout(res, wait));
     dialClicks(false);
@@ -487,44 +655,23 @@ $("exchangeBtn").onclick = async () => {
     $("bodyInput").value = "";
     $("charCount").textContent = "0";
     vault.classList.remove("spin");
-
-    if (got === "retry") {
-      statusEl.textContent = "預けました。開ける分は次の交換でどうぞ";
-      showError("預け物は金庫に入りましたが、開ける分が他の人と重なりました。もう1つ預けると交換できます。");
-    } else if (!got) {
+    if (!candidates.length) {
       statusEl.textContent = "最初の預け人になりました";
       showError("金庫が空だったので、あなたの預け物が最初の1つになりました。次の誰かが開けます。");
+      $("exchangeBtn").disabled = false;
+      loadStats();
     } else {
-      vault.classList.add("open");
-      statusEl.textContent = "開きました";
-      gachaSound();
-      lastResult = got;
-      $("resultKind").textContent = got.kind;
-      $("resultOp").style.display = got.is_operator ? "inline-block" : "none";
-      $("resultBody").textContent = got.body;
-      const fmtDT = d => new Date(d).toLocaleString("ja-JP",
-        { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
-      $("resultMeta").innerHTML = "預けた人：" + authorHTML(got.author) +
-        (got.created_at ? "<br>預けられた日時：" + fmtDT(got.created_at) : "") +
-        "<br>開けた日時：" + fmtDT(Date.now());
-      $("reportBtn").disabled = false;
-      $("reportMsg").textContent = "";
-      $("resultPanel").style.display = "block";
-      $("resultPanel").scrollIntoView({ behavior: "smooth", block: "center" });
-      const h = history();
-      h.unshift({ kind: got.kind, body: got.body, author: got.author,
-        is_operator: !!got.is_operator, opened_at: new Date().toISOString() });
-      saveJSON("kinko-history", h.slice(0, 20));
+      showChoices(candidates);
+      loadStats();
     }
   } catch (e) {
     dialClicks(false);
     vault.classList.remove("spin");
     statusEl.textContent = "金庫は閉まっています";
     showError("金庫に接続できませんでした。少し待ってから、もう一度試してください。");
+    $("exchangeBtn").disabled = false;
   }
   busy = false;
-  $("exchangeBtn").disabled = false;
-  loadStats();
 };
 
 $("againBtn").onclick = () => {
@@ -560,7 +707,7 @@ $("reportBtn").onclick = async () => {
   }
 };
 
-loadStats();
+loadStats().then(restorePending);
 </script>
 </body>
 </html>
