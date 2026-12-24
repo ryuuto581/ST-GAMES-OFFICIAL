@@ -85,12 +85,21 @@
   .check { display: inline-flex; align-items: center; justify-content: center;
     width: 16px; height: 16px; border-radius: 50%; background: #1d9bf0; color: #fff;
     font-size: 11px; font-weight: bold; margin-left: 4px; vertical-align: -2px; }
+
+  .site-form { display: none; gap: 8px; flex-wrap: wrap; padding: 14px 0 8px; border-top: 1px solid #1d2532; margin-top: 6px; }
+  .site-form.show { display: flex; }
+  .site-form input { background: #0e141d; color: #e8ecf1; border: 1px solid #2c3646;
+    border-radius: 8px; padding: 9px 12px; font-size: 14px; font-family: inherit; flex: 1; min-width: 150px; }
+  .site-form .wide { flex-basis: 100%; }
+  .site-form .form-title { flex-basis: 100%; font-size: 13px; color: #f0d48a; font-weight: bold; }
+  .edit-btn { background: #1a2a3d; color: #9fd0ff; border: 1px solid #2c4a6b; border-radius: 8px;
+    padding: 5px 12px; font-size: 13px; cursor: pointer; white-space: nowrap; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v9</span></h1>
+    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v10</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="editmode" type="button">編集モード</button><button id="refresh" type="button">更新する</button></div>
   </header>
   <div id="updated">読み込み中</div>
@@ -104,7 +113,19 @@
   </div>
 
   <h2>全作品</h2>
-  <div class="panel" id="games"></div>
+  <div class="panel"><div id="games"></div>
+    <div class="site-form" id="siteForm">
+      <div class="form-title" id="siteFormTitle">作品・サイトを追加</div>
+      <input type="text" id="siteName" placeholder="名前（例：新ゲーム）">
+      <input type="text" id="siteNote" placeholder="説明（例：タイミングゲーム）">
+      <input type="url" id="siteUrl" class="wide" placeholder="URL（https://...）">
+      <input type="url" id="siteGithub" placeholder="GitHub URL（任意）">
+      <input type="url" id="sitePlicy" placeholder="PLiCy URL（任意）">
+      <button type="button" class="act" id="siteSaveBtn">保存する</button>
+      <button type="button" class="edit-btn" id="siteCancelBtn" style="display:none">編集をやめる</button>
+      <button type="button" class="edit-btn" id="siteSeedBtn" style="display:none">今のリストを登録する</button>
+    </div>
+</div>
 
   <h2>偽ペディアの記事</h2>
   <div class="panel" id="articles"><div class="empty">読み込み中</div></div>
@@ -195,21 +216,131 @@ async function fetchTable(table, query) {
   return res.json();
 }
 
+
+let sites = GAMES.slice();
+let sitesFromDb = false;
+let editingSiteId = null;
+
+async function loadSites() {
+  try {
+    const rows = await fetchTable("admin_sites", "select=*&order=sort.asc,id.asc");
+    if (rows.length) { sites = rows; sitesFromDb = true; }
+    else { sites = GAMES.slice(); sitesFromDb = false; }
+  } catch (e) {
+    sites = GAMES.slice(); sitesFromDb = false;
+  }
+  const seed = document.getElementById("siteSeedBtn");
+  if (seed) seed.style.display = (!sitesFromDb && unlocked) ? "" : "none";
+}
+
+function siteFormShow() {
+  document.getElementById("siteForm").className = "site-form" + (unlocked ? " show" : "");
+  const seed = document.getElementById("siteSeedBtn");
+  if (seed) seed.style.display = (!sitesFromDb && unlocked) ? "" : "none";
+}
+
+async function siteRequest(method, path, body) {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/admin_sites" + path, {
+    method: method,
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json", Prefer: "return=representation" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const rows = await res.json().catch(function () { return []; });
+  if (!res.ok) throw new Error("admin_sites " + res.status);
+  return rows;
+}
+
+function clearSiteForm() {
+  editingSiteId = null;
+  ["siteName","siteNote","siteUrl","siteGithub","sitePlicy"].forEach(function (id) {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("siteFormTitle").textContent = "作品・サイトを追加";
+  document.getElementById("siteCancelBtn").style.display = "none";
+}
+
+async function saveSite() {
+  const name = document.getElementById("siteName").value.trim();
+  const url = document.getElementById("siteUrl").value.trim();
+  if (!name || !url) { alert("名前とURLを入れてください"); return; }
+  const body = {
+    name: name,
+    note: document.getElementById("siteNote").value.trim(),
+    url: url,
+    github: document.getElementById("siteGithub").value.trim() || null,
+    plicy: document.getElementById("sitePlicy").value.trim() || null
+  };
+  try {
+    if (editingSiteId) {
+      await siteRequest("PATCH", "?id=eq." + editingSiteId, body);
+    } else {
+      body.sort = sites.length;
+      await siteRequest("POST", "", body);
+    }
+    clearSiteForm();
+    refresh();
+  } catch (e) {
+    alert("保存できませんでした。作品リスト用の表がまだ無い可能性があります（SQL実行が必要）");
+  }
+}
+
+async function seedSites() {
+  try {
+    const rows = GAMES.map(function (g, i) {
+      return { name: g.name, note: g.note || "", url: g.url,
+        github: g.github || null, plicy: g.plicy || null, sort: i };
+    });
+    await siteRequest("POST", "", rows);
+    refresh();
+  } catch (e) {
+    alert("登録できませんでした。作品リスト用の表がまだ無い可能性があります（SQL実行が必要）");
+  }
+}
+
+document.addEventListener("click", function (e) {
+  const eb = e.target.closest(".site-edit");
+  if (eb) {
+    const g = sites[Number(eb.dataset.idx)];
+    if (!g || !g.id) { alert("まず「今のリストを登録する」を押してください"); return; }
+    editingSiteId = g.id;
+    document.getElementById("siteName").value = g.name || "";
+    document.getElementById("siteNote").value = g.note || "";
+    document.getElementById("siteUrl").value = g.url || "";
+    document.getElementById("siteGithub").value = g.github || "";
+    document.getElementById("sitePlicy").value = g.plicy || "";
+    document.getElementById("siteFormTitle").textContent = "「" + g.name + "」を編集";
+    document.getElementById("siteCancelBtn").style.display = "";
+    document.getElementById("siteForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const db = e.target.closest(".site-del");
+  if (db) {
+    const g = sites[Number(db.dataset.idx)];
+    if (!g || !g.id) { alert("まず「今のリストを登録する」を押してください"); return; }
+    if (!confirm("「" + g.name + "」をリストから削除しますか？（サイト自体は消えません）")) return;
+    siteRequest("DELETE", "?id=eq." + g.id).then(function () { refresh(); })
+      .catch(function () { alert("削除できませんでした"); });
+  }
+});
+
 function renderGames() {
   const box = document.getElementById("games");
-  box.innerHTML = GAMES.map(function (g, i) {
+  box.innerHTML = sites.map(function (g, i) {
     let links = '<a href="' + g.url + '" target="_blank" rel="noopener">開く</a>';
     if (g.github) links += '<a href="' + g.github + '" target="_blank" rel="noopener">GitHub</a>';
     if (g.plicy) links += '<a href="' + g.plicy + '" target="_blank" rel="noopener">PLiCy</a>';
+    if (unlocked) links += '<button class="edit-btn site-edit" type="button" data-idx="' + i + '">編集</button>' +
+      '<button class="del site-del" type="button" data-idx="' + i + '">削除</button>';
     return '<div class="row"><div><div class="name"><span class="dot" id="dot-' + i + '"></span>' +
       esc(g.name) + '</div><div class="meta">' + esc(g.note) + '</div></div>' +
       '<div class="links">' + links + "</div></div>";
   }).join("");
-  document.getElementById("stat-games").textContent = GAMES.length;
+  document.getElementById("stat-games").textContent = sites.length;
 }
 
 async function checkStatus() {
-  await Promise.all(GAMES.map(async function (g, i) {
+  await Promise.all(sites.map(async function (g, i) {
     const dot = document.getElementById("dot-" + i);
     try {
       await fetch(g.url, { mode: "no-cors", cache: "no-store" });
@@ -265,7 +396,7 @@ async function toggleEditMode() {
     unlocked = false;
     btn.textContent = "編集モード";
     btn.className = "";
-    loadData();
+    refresh();
     return;
   }
   const pin = prompt("運営認定の暗証番号を入力してください");
@@ -276,7 +407,7 @@ async function toggleEditMode() {
   unlocked = true;
   btn.textContent = "編集モード中（タップで終了）";
   btn.className = "on";
-  loadData();
+  refresh();
 }
 
 async function loadData() {
@@ -339,7 +470,9 @@ async function loadData() {
 
 async function refresh() {
   document.getElementById("updated").textContent = "更新中";
+  await loadSites();
   renderGames();
+  siteFormShow();
   await Promise.all([loadData(), checkStatus()]);
   document.getElementById("updated").textContent =
     "最終更新 " + new Date().toLocaleString("ja-JP");
@@ -453,6 +586,9 @@ document.getElementById("kinkoPurgeBtn").addEventListener("click", async functio
 
 document.getElementById("refresh").addEventListener("click", refresh);
 document.getElementById("editmode").addEventListener("click", toggleEditMode);
+document.getElementById("siteSaveBtn").addEventListener("click", saveSite);
+document.getElementById("siteCancelBtn").addEventListener("click", clearSiteForm);
+document.getElementById("siteSeedBtn").addEventListener("click", seedSites);
 refresh();
 </script>
 </body>
