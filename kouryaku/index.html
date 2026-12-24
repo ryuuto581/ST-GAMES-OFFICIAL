@@ -180,6 +180,31 @@
   .drawer a small { color: #8a94a6; font-size: 11.5px; white-space: nowrap; }
   .drawer a::after { content: "›"; color: #c9a959; font-weight: bold; }
   body.menu-open { overflow: hidden; }
+
+  .acc-item { border: 1px solid #d9dee6; border-radius: 12px; margin-top: 10px; overflow: hidden; background: #fff; }
+  .acc-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #f7f9fc; border: none; padding: 14px 16px; font-size: 15px; font-weight: bold;
+    color: #222; cursor: pointer; text-align: left; }
+  .acc-btn .acc-icon { color: #c9a959; font-size: 18px; transition: transform .3s; flex: none; }
+  .acc-item.open .acc-icon { transform: rotate(45deg); }
+  .acc-panel { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+  .acc-panel-inner { padding: 14px 16px; font-size: 14.5px; }
+  .secret-btn { display: inline-block; margin-top: 16px; background: #101826; color: #e8cf8d;
+    border: 1px dashed #c9a959; border-radius: 12px; padding: 12px 20px; font-size: 14.5px;
+    font-weight: bold; cursor: pointer; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(5,8,14,.62); z-index: 60;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal { background: #fff; border-radius: 18px; max-width: 440px; width: 100%;
+    padding: 26px 24px; transform: translateY(14px) scale(.98); transition: transform .25s;
+    box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+  .modal-overlay.open .modal { transform: none; }
+  .modal .tag { color: #8a6d2a; font-weight: bold; letter-spacing: .18em; font-size: 12px; }
+  .modal h3 { font-size: 19px; margin: 6px 0 10px; }
+  .modal p { font-size: 14.5px; line-height: 1.8; }
+  .modal-close { margin-top: 20px; width: 100%; background: #101826; color: #e8cf8d; border: none;
+    border-radius: 12px; padding: 13px; font-size: 15px; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -380,6 +405,19 @@
 
     <div class="ad-slot"><div class="ad-label">広告</div><div class="ad-box"><a class="ad-creative" style="background:linear-gradient(120deg,#2a2110,#8a6d2a 60%,#c9a959)" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7"><span class="ad-kicker">S.T.GAMES 新作</span><span class="ad-title">みんなの貸金庫</span><span class="ad-catch">預けると、知らない誰かの預け物が出てくる。登録不要。</span><span class="ad-cta">開けてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#2a1245,#6d28a8 60%,#b565d8)" href="https://st-0701.github.io/Anonymous-chat/"><span class="ad-kicker">匿名チャット</span><span class="ad-title">ひまちゃ</span><span class="ad-catch">登録なしで、誰かとすぐマッチ。甘めと苦めの2ルーム。</span><span class="ad-cta">入ってみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#12264a,#2f63b8 60%,#5ea0e8)" href="https://st-0701.github.io/angle90/"><span class="ad-kicker">直角判定ゲーム</span><span class="ad-title">もしも90度をピッタリ作れたら</span><span class="ad-catch">あなたは何度ズレる？ 5ラウンド勝負。</span><span class="ad-cta">挑戦する</span></a><a class="ad-creative on" style="background:linear-gradient(120deg,#222,#555 60%,#999)" href="https://st-0701.github.io/gise-pedia/"><span class="ad-kicker">全部嘘の百科事典</span><span class="ad-title">偽ペディア</span><span class="ad-catch">何を調べても虚言しか出てこない。記事の投稿もできる。</span><span class="ad-cta">調べてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#07331d,#149457 60%,#3ecf8e)" href="https://st-0701.github.io/charge-100/"><span class="ad-kicker">タイミングゲーム</span><span class="ad-title">充電100%ちょうどで抜け</span><span class="ad-catch">90%を超えると表示が消える。通知に負けるな。</span><span class="ad-cta">抜いてみる</span></a></div></div>
     
+    
+    <div class="panel">
+      <h2>よくある質問</h2>
+      <div class="acc-item"><button class="acc-btn" type="button">全部無料で遊べますか？<span class="acc-icon">＋</span></button>
+        <div class="acc-panel"><div class="acc-panel-inner">全部無料・登録不要です。リンクを開いたらすぐ遊べます。</div></div></div>
+      <div class="acc-item"><button class="acc-btn" type="button">スマホでも遊べますか？<span class="acc-icon">＋</span></button>
+        <div class="acc-panel"><div class="acc-panel-inner">スマホで遊ぶ前提で作っています。ホーム画面に追加するとアプリみたいに開けます。</div></div></div>
+      <div class="acc-item"><button class="acc-btn" type="button">ランキングはどう決まりますか？<span class="acc-icon">＋</span></button>
+        <div class="acc-panel"><div class="acc-panel-inner">各作品の「遊ぶ」ボタンが押された回数をリアルタイムで数えて、15秒ごとに並び替えます。</div></div></div>
+      <div class="acc-item"><button class="acc-btn" type="button">青い公式チェック✓はどう付けますか？<span class="acc-icon">＋</span></button>
+        <div class="acc-panel"><div class="acc-panel-inner">ひまちゃとみんなの貸金庫では、名前の末尾に /official を付けると青チェックが付きます。</div></div></div>
+    </div>
+
     <div class="panel">
       <h2>おすすめ記事</h2>
       <div class="reco-grid">
@@ -548,6 +586,72 @@ document.querySelectorAll(".ad-box").forEach(function(box, bi) {
   document.addEventListener("keydown", function(e) {
     if (e.key === "Escape") setMenu(false);
   });
+})();
+</script>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <span class="tag">隠し要素</span>
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <button class="modal-close" id="modalClose" type="button">閉じる</button>
+    </div>
+  </div>
+
+<script>
+(function() {
+  // アコーディオン：各作品の攻略ポイントを折りたたみ化
+  document.querySelectorAll("section.game").forEach(function(sec, idx) {
+    var h3 = sec.querySelector("h3");
+    var ul = sec.querySelector("ul");
+    if (!h3 || !ul) return;
+    var item = document.createElement("div");
+    item.className = "acc-item" + (idx === 0 ? " open" : "");
+    var btn = document.createElement("button");
+    btn.className = "acc-btn"; btn.type = "button";
+    btn.innerHTML = "攻略ポイント<span class='acc-icon'>＋</span>";
+    var panel = document.createElement("div"); panel.className = "acc-panel";
+    var inner = document.createElement("div"); inner.className = "acc-panel-inner";
+    ul.parentNode.insertBefore(item, ul);
+    inner.appendChild(ul); panel.appendChild(inner);
+    item.appendChild(btn); item.appendChild(panel);
+    h3.remove();
+    if (idx === 0) panel.style.maxHeight = panel.scrollHeight + "px";
+  });
+  document.querySelectorAll(".acc-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var item = btn.parentElement;
+      var panel = item.querySelector(".acc-panel");
+      var open = item.classList.toggle("open");
+      panel.style.maxHeight = open ? panel.scrollHeight + "px" : "0px";
+    });
+  });
+  // モーダル：隠し要素
+  var overlay = document.getElementById("modalOverlay");
+  var mTitle = document.getElementById("modalTitle");
+  var mBody = document.getElementById("modalBody");
+  document.querySelectorAll(".secret").forEach(function(sec) {
+    var game = sec.closest("section.game");
+    var title = game ? game.querySelector("h2").textContent : "隠し要素";
+    var body = sec.querySelector("p") ? sec.querySelector("p").innerHTML : "";
+    var btn = document.createElement("button");
+    btn.className = "secret-btn"; btn.type = "button";
+    btn.textContent = "隠し要素を見る";
+    btn.addEventListener("click", function() {
+      mTitle.textContent = title;
+      mBody.innerHTML = body;
+      overlay.classList.add("open");
+      document.body.classList.add("menu-open");
+    });
+    sec.replaceWith(btn);
+  });
+  function closeModal() {
+    overlay.classList.remove("open");
+    document.body.classList.remove("menu-open");
+  }
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  overlay.addEventListener("click", function(e) { if (e.target === overlay) closeModal(); });
+  document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeModal(); });
 })();
 </script>
 </body>
