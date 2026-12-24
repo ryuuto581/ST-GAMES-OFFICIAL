@@ -81,12 +81,16 @@
   .kinko-item .meta .st-in { color: #f0d48a; }
   .kinko-item .meta .st-out { color: #7e8aa0; }
   .kinko-item .acts { margin-top: 6px; text-align: right; }
+
+  .check { display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: 50%; background: #1d9bf0; color: #fff;
+    font-size: 11px; font-weight: bold; margin-left: 4px; vertical-align: -2px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v7</span></h1>
+    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v8</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="editmode" type="button">編集モード</button><button id="refresh" type="button">更新する</button></div>
   </header>
   <div id="updated">読み込み中</div>
@@ -375,15 +379,17 @@ function renderKinko() {
     if (unlocked && r.claimed) acts += '<button class="act" type="button" data-act="restore" data-id="' + r.id + '">金庫に戻す</button>';
     if (unlocked && (r.reports || 0) > 0) acts += '<button class="act" type="button" data-act="unreport" data-id="' + r.id + '">通報リセット</button>';
     acts += delBtn("kinko_items", r.id, r.body);
-    let author = String(r.author || "").replace(/\/official$/, "✓");
-    if (r.is_operator && author === "museAI公式") author += "✓";
-    if (r.is_operator) author += "（運営）";
+    const rawAuthor = String(r.author || "");
+    const hasCheck = /\/official$/.test(rawAuthor) || (r.is_operator && rawAuthor === "museAI公式");
+    const author = esc(rawAuthor.replace(/\/official$/, "")) +
+      (hasCheck ? '<span class="check">✓</span>' : "") +
+      (r.is_operator ? "（運営）" : "");
     const status = r.claimed
       ? '<span class="st-out">交換済み</span>（開けた日時 ' + fmtDT(r.claimed_at) + "）"
       : '<span class="st-in">金庫の中</span>';
     const rep = (r.reports || 0) > 0 ? '　<span class="badge-rep">通報 ' + r.reports + "</span>" : "";
     return '<div class="kinko-item"><div class="body">' + esc(r.body) + "</div>" +
-      '<div class="meta">' + esc(r.kind) + "　" + esc(author) + "　" + status +
+      '<div class="meta">' + esc(r.kind) + "　" + author + "　" + status +
       "<br>預けた日時 " + fmtDT(r.created_at) + rep + "</div>" +
       (acts ? '<div class="acts">' + acts + "</div>" : "") + "</div>";
   }).join("");
