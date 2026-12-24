@@ -96,6 +96,48 @@
     color: #101826; font-weight: bold; font-size: 13px; border-radius: 999px; padding: 7px 16px; }
   @media (max-width: 560px) { .ad-creative .ad-title { font-size: 18px; }
     .ad-creative .ad-cta { position: static; align-self: flex-start; margin-top: 8px; } }
+
+  .breadcrumb { font-size: 12.5px; color: #8a94a6; margin-bottom: 12px; }
+  .breadcrumb a { color: #1668b4; text-decoration: none; }
+  .searchbox { display: flex; gap: 8px; margin-top: 16px; }
+  .searchbox input { flex: 1; border: 1px solid #c6cedb; border-radius: 10px;
+    padding: 12px 14px; font-size: 15px; background: #fff; }
+  .searchbox button { white-space: nowrap; background: #101826; color: #e8cf8d; border: none; border-radius: 10px;
+    padding: 0 20px; font-weight: bold; font-size: 14px; cursor: pointer; }
+  .byline { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: #5a6577; }
+  .byline .avatar { width: 34px; height: 34px; border-radius: 50%; flex: none;
+    background: linear-gradient(135deg,#101826,#c9a959); color: #fff; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .pickup { background: #fff8e6; border: 1px solid #ecd9a0; border-radius: 14px;
+    padding: 16px 18px; margin-top: 18px; }
+  .pickup h2 { font-size: 16px; color: #8a6d2a; margin-bottom: 8px; }
+  .pickup a { display: block; font-size: 14.5px; padding: 6px 0; text-decoration: none;
+    border-bottom: 1px dashed #ecd9a0; }
+  .pickup a:last-child { border-bottom: none; }
+  .pickup a::before { content: "▶ "; color: #c9a959; font-size: 11px; }
+  .tocbox { background: #f7f9fc; border: 1px solid #d9dee6; border-radius: 14px;
+    padding: 16px 18px; margin-top: 18px; }
+  .tocbox h2 { font-size: 16px; margin-bottom: 8px; }
+  .tocbox ol { padding-left: 1.4em; font-size: 14.5px; }
+  .tocbox li { margin: 4px 0; }
+  .tocbox a { text-decoration: none; }
+  .reco-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .reco { text-decoration: none; color: #222; border: 1px solid #e2e7ee; border-radius: 12px;
+    overflow: hidden; background: #fff; }
+  .reco .reco-thumb { height: 74px; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: bold; font-size: 15px; text-align: center; padding: 6px; }
+  .reco .reco-body { padding: 10px 12px; font-size: 13.5px; font-weight: bold; line-height: 1.5; }
+  .reco .reco-body small { display: block; color: #8a94a6; font-weight: normal; font-size: 11.5px; margin-top: 2px; }
+  .board-row { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 11px 2px; border-bottom: 1px solid #edf0f4; font-size: 14.5px; }
+  .board-row:last-child { border-bottom: none; }
+  .board-row a { text-decoration: none; font-weight: bold; }
+  .board-row .cnt { color: #8a94a6; font-size: 12.5px; white-space: nowrap; }
+  .share-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .share-row a { flex: 1; min-width: 120px; text-align: center; text-decoration: none;
+    font-weight: bold; font-size: 13.5px; border-radius: 10px; padding: 10px 6px; color: #fff; }
+  .share-x { background: #000; } .share-line { background: #06c755; } .share-copy { background: #5a6577; }
+  .no-hit { display: none; text-align: center; color: #8a94a6; padding: 26px 0 6px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -106,10 +148,28 @@
     <a href="https://st-0701.github.io/">個人サイト</a></nav>
   </div>
   <div class="wrap">
+    <div class="breadcrumb"><a href="https://st-0701.github.io/ST-GAMES-OFFICIAL/">HOME</a> ＞ S.T.GAMES攻略 ＞ 全作品攻略まとめ</div>
+
     <div class="hero">
       <div class="kicker">S.T.GAMES OFFICIAL GUIDE</div>
       <h1>S.T.GAMES 攻略サイト</h1>
       <p>全作品のコツと隠し要素を、開発者公認で公開中。全部無料・登録不要で遊べます。</p>
+      <div class="searchbox">
+        <input id="siteSearch" type="search" placeholder="攻略を検索（例：貸金庫、90度、隠し）">
+        <button type="button" id="siteSearchBtn">検索</button>
+      </div>
+      <div class="byline"><span class="avatar">攻</span>
+        <span>S.T.GAMES攻略班<br>最終更新日：2026.12.24</span></div>
+
+    </div>
+
+    
+    <div class="pickup">
+      <h2>ピックアップ情報</h2>
+      <a href="#kinko">【貸金庫】金箱の出し方とレア度一覧｜museAI公式✓の宝物はどこ？</a>
+      <a href="#himacha">【ひまちゃ】甘めと苦めの違い｜青チェック✓の付け方</a>
+      <a href="#angle90">【90度】平均誤差を小さくするコツ｜画面の角を使う裏技</a>
+      <a href="#charge">【充電100%】表示が消えてからが本番｜リズムの数え方</a>
     </div>
 
     <div class="ad-slot"><div class="ad-label">広告</div><div class="ad-box"><a class="ad-creative on" style="background:linear-gradient(120deg,#2a2110,#8a6d2a 60%,#c9a959)" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7"><span class="ad-kicker">S.T.GAMES 新作</span><span class="ad-title">みんなの貸金庫</span><span class="ad-catch">預けると、知らない誰かの預け物が出てくる。登録不要。</span><span class="ad-cta">開けてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#2a1245,#6d28a8 60%,#b565d8)" href="https://st-0701.github.io/Anonymous-chat/"><span class="ad-kicker">匿名チャット</span><span class="ad-title">ひまちゃ</span><span class="ad-catch">登録なしで、誰かとすぐマッチ。甘めと苦めの2ルーム。</span><span class="ad-cta">入ってみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#12264a,#2f63b8 60%,#5ea0e8)" href="https://st-0701.github.io/angle90/"><span class="ad-kicker">直角判定ゲーム</span><span class="ad-title">もしも90度をピッタリ作れたら</span><span class="ad-catch">あなたは何度ズレる？ 5ラウンド勝負。</span><span class="ad-cta">挑戦する</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#222,#555 60%,#999)" href="https://st-0701.github.io/gise-pedia/"><span class="ad-kicker">全部嘘の百科事典</span><span class="ad-title">偽ペディア</span><span class="ad-catch">何を調べても虚言しか出てこない。記事の投稿もできる。</span><span class="ad-cta">調べてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#07331d,#149457 60%,#3ecf8e)" href="https://st-0701.github.io/charge-100/"><span class="ad-kicker">タイミングゲーム</span><span class="ad-title">充電100%ちょうどで抜け</span><span class="ad-catch">90%を超えると表示が消える。通知に負けるな。</span><span class="ad-cta">抜いてみる</span></a></div></div>
@@ -133,6 +193,22 @@
     </div>
 
     <div class="ad-slot"><div class="ad-label">広告</div><div class="ad-box"><a class="ad-creative" style="background:linear-gradient(120deg,#2a2110,#8a6d2a 60%,#c9a959)" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7"><span class="ad-kicker">S.T.GAMES 新作</span><span class="ad-title">みんなの貸金庫</span><span class="ad-catch">預けると、知らない誰かの預け物が出てくる。登録不要。</span><span class="ad-cta">開けてみる</span></a><a class="ad-creative on" style="background:linear-gradient(120deg,#2a1245,#6d28a8 60%,#b565d8)" href="https://st-0701.github.io/Anonymous-chat/"><span class="ad-kicker">匿名チャット</span><span class="ad-title">ひまちゃ</span><span class="ad-catch">登録なしで、誰かとすぐマッチ。甘めと苦めの2ルーム。</span><span class="ad-cta">入ってみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#12264a,#2f63b8 60%,#5ea0e8)" href="https://st-0701.github.io/angle90/"><span class="ad-kicker">直角判定ゲーム</span><span class="ad-title">もしも90度をピッタリ作れたら</span><span class="ad-catch">あなたは何度ズレる？ 5ラウンド勝負。</span><span class="ad-cta">挑戦する</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#222,#555 60%,#999)" href="https://st-0701.github.io/gise-pedia/"><span class="ad-kicker">全部嘘の百科事典</span><span class="ad-title">偽ペディア</span><span class="ad-catch">何を調べても虚言しか出てこない。記事の投稿もできる。</span><span class="ad-cta">調べてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#07331d,#149457 60%,#3ecf8e)" href="https://st-0701.github.io/charge-100/"><span class="ad-kicker">タイミングゲーム</span><span class="ad-title">充電100%ちょうどで抜け</span><span class="ad-catch">90%を超えると表示が消える。通知に負けるな。</span><span class="ad-cta">抜いてみる</span></a></div></div>
+    
+    <div class="tocbox">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#angle90">もしも90度をピッタリ作れたらの攻略</a></li>
+        <li><a href="#charge">充電100%ちょうどで抜けの攻略</a></li>
+        <li><a href="#kaiyaku">解約拒否拒否ゲームの攻略</a></li>
+        <li><a href="#boruto">ネジ締め3Dの攻略</a></li>
+        <li><a href="#tsuraichi">ツライチの攻略</a></li>
+        <li><a href="#gise">偽ペディアの攻略</a></li>
+        <li><a href="#himacha">ひまちゃの攻略</a></li>
+        <li><a href="#kinko">みんなの貸金庫の攻略</a></li>
+      </ol>
+    </div>
+    <p class="no-hit" id="noHit">見つかりませんでした。別の言葉で検索してみてください。</p>
+
     <nav class="toc"><a href="#angle90">90度</a>
 <a href="#charge">充電100%</a>
 <a href="#kaiyaku">解約拒否拒否</a>
@@ -233,6 +309,35 @@
   </section>
 
     <div class="ad-slot"><div class="ad-label">広告</div><div class="ad-box"><a class="ad-creative" style="background:linear-gradient(120deg,#2a2110,#8a6d2a 60%,#c9a959)" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7"><span class="ad-kicker">S.T.GAMES 新作</span><span class="ad-title">みんなの貸金庫</span><span class="ad-catch">預けると、知らない誰かの預け物が出てくる。登録不要。</span><span class="ad-cta">開けてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#2a1245,#6d28a8 60%,#b565d8)" href="https://st-0701.github.io/Anonymous-chat/"><span class="ad-kicker">匿名チャット</span><span class="ad-title">ひまちゃ</span><span class="ad-catch">登録なしで、誰かとすぐマッチ。甘めと苦めの2ルーム。</span><span class="ad-cta">入ってみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#12264a,#2f63b8 60%,#5ea0e8)" href="https://st-0701.github.io/angle90/"><span class="ad-kicker">直角判定ゲーム</span><span class="ad-title">もしも90度をピッタリ作れたら</span><span class="ad-catch">あなたは何度ズレる？ 5ラウンド勝負。</span><span class="ad-cta">挑戦する</span></a><a class="ad-creative on" style="background:linear-gradient(120deg,#222,#555 60%,#999)" href="https://st-0701.github.io/gise-pedia/"><span class="ad-kicker">全部嘘の百科事典</span><span class="ad-title">偽ペディア</span><span class="ad-catch">何を調べても虚言しか出てこない。記事の投稿もできる。</span><span class="ad-cta">調べてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#07331d,#149457 60%,#3ecf8e)" href="https://st-0701.github.io/charge-100/"><span class="ad-kicker">タイミングゲーム</span><span class="ad-title">充電100%ちょうどで抜け</span><span class="ad-catch">90%を超えると表示が消える。通知に負けるな。</span><span class="ad-cta">抜いてみる</span></a></div></div>
+    
+    <div class="panel">
+      <h2>おすすめ記事</h2>
+      <div class="reco-grid">
+        <a class="reco" href="#kinko"><span class="reco-thumb" style="background:linear-gradient(135deg,#2a2110,#c9a959)">貸金庫</span>
+          <span class="reco-body">金箱の出し方とレア度一覧<small>みんなの貸金庫</small></span></a>
+        <a class="reco" href="#himacha"><span class="reco-thumb" style="background:linear-gradient(135deg,#3b1d5e,#b565d8)">ひまちゃ</span>
+          <span class="reco-body">青チェック✓の付け方<small>ひまちゃ</small></span></a>
+        <a class="reco" href="#kaiyaku"><span class="reco-thumb" style="background:linear-gradient(135deg,#5e1d1d,#c0392b)">解約拒否拒否</span>
+          <span class="reco-body">トップ320回を超える連打術<small>解約拒否拒否ゲーム</small></span></a>
+        <a class="reco" href="#gise"><span class="reco-thumb" style="background:linear-gradient(135deg,#333,#999)">偽ペディア</span>
+          <span class="reco-body">嘘記事の黄金比とは<small>偽ペディア</small></span></a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>掲示板・コミュニティ</h2>
+      <div class="board-row"><a href="https://st-0701.github.io/Anonymous-chat/">ひまちゃ雑談掲示板（匿名チャット）</a><span class="cnt">甘め／苦め</span></div>
+      <div class="board-row"><a href="https://st-0701.github.io/gise-pedia/">偽ペディア記事投稿・編集</a><span class="cnt">誰でも書ける</span></div>
+      <div class="board-row"><a href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7">みんなの貸金庫 預け物交換</a><span class="cnt">交換型</span></div>
+      <div class="board-row"><a href="https://x.com/STGAMES_07">S.T.GAMES公式X</a><span class="cnt">@STGAMES_07</span></div>
+    </div>
+
+    <div class="share-row">
+      <a class="share-x" href="https://twitter.com/intent/tweet?text=S.T.GAMES%E6%94%BB%E7%95%A5%E3%82%B5%E3%82%A4%E3%83%88&url=https%3A%2F%2Fst-0701.github.io%2FST-GAMES-OFFICIAL%2Fkouryaku%2F" target="_blank" rel="noopener">Xでシェア</a>
+      <a class="share-line" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fst-0701.github.io%2FST-GAMES-OFFICIAL%2Fkouryaku%2F" target="_blank" rel="noopener">LINEで送る</a>
+      <a class="share-copy" href="#" id="copyUrl">URLをコピー</a>
+    </div>
+
     <footer>
       S.T.GAMES 公式ホームページは <a href="https://st-0701.github.io/ST-GAMES-OFFICIAL/">こちら</a><br>
       攻略は開発者とAIアシスタントのちびが書いています。
@@ -250,6 +355,39 @@ document.querySelectorAll(".ad-box").forEach(function(box, bi) {
     items[cur].classList.add("on");
   }, 5000 + bi * 1300);
 });
+</script>
+
+<script>
+(function() {
+  var input = document.getElementById("siteSearch");
+  var btn = document.getElementById("siteSearchBtn");
+  var noHit = document.getElementById("noHit");
+  function run() {
+    var q = input.value.trim();
+    var hit = 0;
+    document.querySelectorAll("section.game").forEach(function(sec) {
+      var show = !q || sec.textContent.indexOf(q) !== -1;
+      sec.style.display = show ? "" : "none";
+      if (show) hit++;
+    });
+    noHit.style.display = hit === 0 ? "block" : "none";
+    if (q && hit > 0) {
+      var first = document.querySelector("section.game:not([style*='none'])");
+      if (first) first.scrollIntoView({behavior: "smooth"});
+    }
+  }
+  btn.addEventListener("click", run);
+  input.addEventListener("keydown", function(e) { if (e.key === "Enter") run(); });
+  input.addEventListener("input", function() { if (!input.value.trim()) run(); });
+  var copy = document.getElementById("copyUrl");
+  copy.addEventListener("click", function(e) {
+    e.preventDefault();
+    var url = "https://st-0701.github.io/ST-GAMES-OFFICIAL/kouryaku/";
+    if (navigator.clipboard) navigator.clipboard.writeText(url);
+    copy.textContent = "コピーしました";
+    setTimeout(function() { copy.textContent = "URLをコピー"; }, 1600);
+  });
+})();
 </script>
 </body>
 </html>
