@@ -209,7 +209,7 @@
   </nav>
 
   <footer>
-    みんなの貸金庫 v1<br>
+    みんなの貸金庫 v2<br>
     <a href="https://st-0701.github.io/ST-GAMES-OFFICIAL/">S.T.GAMES 公式ホームページ</a>
   </footer>
 </div>
@@ -443,8 +443,11 @@ $("exchangeBtn").onclick = async () => {
       $("resultKind").textContent = got.kind;
       $("resultOp").style.display = got.is_operator ? "inline-block" : "none";
       $("resultBody").textContent = got.body;
-      $("resultMeta").textContent = "預けた人：" + (got.author || "名無し") +
-        (got.created_at ? "｜" + new Date(got.created_at).toLocaleDateString("ja-JP") + "に預けられました" : "");
+      const fmtDT = d => new Date(d).toLocaleString("ja-JP",
+        { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      $("resultMeta").innerHTML = "預けた人：" + esc(got.author || "名無し") +
+        (got.created_at ? "<br>預けられた日時：" + fmtDT(got.created_at) : "") +
+        "<br>開けた日時：" + fmtDT(Date.now());
       $("reportBtn").disabled = false;
       $("reportMsg").textContent = "";
       $("resultPanel").style.display = "block";
