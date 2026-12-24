@@ -80,6 +80,22 @@
     .thumb { width: 100%; height: 150px; }
     .topbar nav { display: none; }
   }
+
+  .ad-slot { margin-top: 18px; }
+  .ad-label { font-size: 10.5px; color: #9aa5b1; letter-spacing: .2em; margin-bottom: 4px; }
+  .ad-box { position: relative; border-radius: 12px; overflow: hidden; min-height: 104px;
+    box-shadow: 0 6px 18px rgba(16,24,38,.18); }
+  .ad-creative { position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: center; padding: 16px 20px; color: #fff; text-decoration: none;
+    opacity: 0; pointer-events: none; transition: opacity .6s; }
+  .ad-creative.on { opacity: 1; pointer-events: auto; position: relative; }
+  .ad-creative .ad-kicker { font-size: 11px; letter-spacing: .25em; opacity: .85; }
+  .ad-creative .ad-title { font-size: 22px; font-weight: bold; line-height: 1.35; margin: 2px 0; }
+  .ad-creative .ad-catch { font-size: 13px; opacity: .92; }
+  .ad-creative .ad-cta { position: absolute; right: 16px; bottom: 14px; background: #fff;
+    color: #101826; font-weight: bold; font-size: 13px; border-radius: 999px; padding: 7px 16px; }
+  @media (max-width: 560px) { .ad-creative .ad-title { font-size: 18px; }
+    .ad-creative .ad-cta { position: static; align-self: flex-start; margin-top: 8px; } }
 </style>
 </head>
 <body>
@@ -96,6 +112,7 @@
       <p>全作品のコツと隠し要素を、開発者公認で公開中。全部無料・登録不要で遊べます。</p>
     </div>
 
+    <div class="ad-slot"><div class="ad-label">広告</div><div class="ad-box"><a class="ad-creative on" style="background:linear-gradient(120deg,#2a2110,#8a6d2a 60%,#c9a959)" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7"><span class="ad-kicker">S.T.GAMES 新作</span><span class="ad-title">みんなの貸金庫</span><span class="ad-catch">預けると、知らない誰かの預け物が出てくる。登録不要。</span><span class="ad-cta">開けてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#2a1245,#6d28a8 60%,#b565d8)" href="https://st-0701.github.io/Anonymous-chat/"><span class="ad-kicker">匿名チャット</span><span class="ad-title">ひまちゃ</span><span class="ad-catch">登録なしで、誰かとすぐマッチ。甘めと苦めの2ルーム。</span><span class="ad-cta">入ってみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#12264a,#2f63b8 60%,#5ea0e8)" href="https://st-0701.github.io/angle90/"><span class="ad-kicker">直角判定ゲーム</span><span class="ad-title">もしも90度をピッタリ作れたら</span><span class="ad-catch">あなたは何度ズレる？ 5ラウンド勝負。</span><span class="ad-cta">挑戦する</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#222,#555 60%,#999)" href="https://st-0701.github.io/gise-pedia/"><span class="ad-kicker">全部嘘の百科事典</span><span class="ad-title">偽ペディア</span><span class="ad-catch">何を調べても虚言しか出てこない。記事の投稿もできる。</span><span class="ad-cta">調べてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#07331d,#149457 60%,#3ecf8e)" href="https://st-0701.github.io/charge-100/"><span class="ad-kicker">タイミングゲーム</span><span class="ad-title">充電100%ちょうどで抜け</span><span class="ad-catch">90%を超えると表示が消える。通知に負けるな。</span><span class="ad-cta">抜いてみる</span></a></div></div>
     <div class="panel">
       <h2>最新更新</h2>
       <ul class="updates">
@@ -115,6 +132,7 @@
 <a class="rank-row" href="#charge"><span class="rank-num r5">5</span><div class="rank-thumb grad" style="background:linear-gradient(135deg,#0c4a2e,#27b36b)"><span>充電100%</span></div><span class="rank-title">充電100%ちょうどで抜け<small>タイミング</small></span></a>
     </div>
 
+    <div class="ad-slot"><div class="ad-label">広告</div><div class="ad-box"><a class="ad-creative" style="background:linear-gradient(120deg,#2a2110,#8a6d2a 60%,#c9a959)" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7"><span class="ad-kicker">S.T.GAMES 新作</span><span class="ad-title">みんなの貸金庫</span><span class="ad-catch">預けると、知らない誰かの預け物が出てくる。登録不要。</span><span class="ad-cta">開けてみる</span></a><a class="ad-creative on" style="background:linear-gradient(120deg,#2a1245,#6d28a8 60%,#b565d8)" href="https://st-0701.github.io/Anonymous-chat/"><span class="ad-kicker">匿名チャット</span><span class="ad-title">ひまちゃ</span><span class="ad-catch">登録なしで、誰かとすぐマッチ。甘めと苦めの2ルーム。</span><span class="ad-cta">入ってみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#12264a,#2f63b8 60%,#5ea0e8)" href="https://st-0701.github.io/angle90/"><span class="ad-kicker">直角判定ゲーム</span><span class="ad-title">もしも90度をピッタリ作れたら</span><span class="ad-catch">あなたは何度ズレる？ 5ラウンド勝負。</span><span class="ad-cta">挑戦する</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#222,#555 60%,#999)" href="https://st-0701.github.io/gise-pedia/"><span class="ad-kicker">全部嘘の百科事典</span><span class="ad-title">偽ペディア</span><span class="ad-catch">何を調べても虚言しか出てこない。記事の投稿もできる。</span><span class="ad-cta">調べてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#07331d,#149457 60%,#3ecf8e)" href="https://st-0701.github.io/charge-100/"><span class="ad-kicker">タイミングゲーム</span><span class="ad-title">充電100%ちょうどで抜け</span><span class="ad-catch">90%を超えると表示が消える。通知に負けるな。</span><span class="ad-cta">抜いてみる</span></a></div></div>
     <nav class="toc"><a href="#angle90">90度</a>
 <a href="#charge">充電100%</a>
 <a href="#kaiyaku">解約拒否拒否</a>
@@ -168,6 +186,7 @@
     
     <a class="play" href="https://st-0701.github.io/BORUTO/">遊ぶ</a>
   </section>
+  <div class="ad-slot"><div class="ad-label">広告</div><div class="ad-box"><a class="ad-creative" style="background:linear-gradient(120deg,#2a2110,#8a6d2a 60%,#c9a959)" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7"><span class="ad-kicker">S.T.GAMES 新作</span><span class="ad-title">みんなの貸金庫</span><span class="ad-catch">預けると、知らない誰かの預け物が出てくる。登録不要。</span><span class="ad-cta">開けてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#2a1245,#6d28a8 60%,#b565d8)" href="https://st-0701.github.io/Anonymous-chat/"><span class="ad-kicker">匿名チャット</span><span class="ad-title">ひまちゃ</span><span class="ad-catch">登録なしで、誰かとすぐマッチ。甘めと苦めの2ルーム。</span><span class="ad-cta">入ってみる</span></a><a class="ad-creative on" style="background:linear-gradient(120deg,#12264a,#2f63b8 60%,#5ea0e8)" href="https://st-0701.github.io/angle90/"><span class="ad-kicker">直角判定ゲーム</span><span class="ad-title">もしも90度をピッタリ作れたら</span><span class="ad-catch">あなたは何度ズレる？ 5ラウンド勝負。</span><span class="ad-cta">挑戦する</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#222,#555 60%,#999)" href="https://st-0701.github.io/gise-pedia/"><span class="ad-kicker">全部嘘の百科事典</span><span class="ad-title">偽ペディア</span><span class="ad-catch">何を調べても虚言しか出てこない。記事の投稿もできる。</span><span class="ad-cta">調べてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#07331d,#149457 60%,#3ecf8e)" href="https://st-0701.github.io/charge-100/"><span class="ad-kicker">タイミングゲーム</span><span class="ad-title">充電100%ちょうどで抜け</span><span class="ad-catch">90%を超えると表示が消える。通知に負けるな。</span><span class="ad-cta">抜いてみる</span></a></div></div>
   <section class="game" id="tsuraichi">
     <div class="game-head"><div class="thumb grad" style="background:linear-gradient(135deg,#4a3510,#b8862e)"><span>ツライチ</span></div>
       <div class="game-meta"><span class="genre">3Dタイミング</span>
@@ -213,10 +232,24 @@
     <a class="play" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7">預ける・開ける</a>
   </section>
 
+    <div class="ad-slot"><div class="ad-label">広告</div><div class="ad-box"><a class="ad-creative" style="background:linear-gradient(120deg,#2a2110,#8a6d2a 60%,#c9a959)" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7"><span class="ad-kicker">S.T.GAMES 新作</span><span class="ad-title">みんなの貸金庫</span><span class="ad-catch">預けると、知らない誰かの預け物が出てくる。登録不要。</span><span class="ad-cta">開けてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#2a1245,#6d28a8 60%,#b565d8)" href="https://st-0701.github.io/Anonymous-chat/"><span class="ad-kicker">匿名チャット</span><span class="ad-title">ひまちゃ</span><span class="ad-catch">登録なしで、誰かとすぐマッチ。甘めと苦めの2ルーム。</span><span class="ad-cta">入ってみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#12264a,#2f63b8 60%,#5ea0e8)" href="https://st-0701.github.io/angle90/"><span class="ad-kicker">直角判定ゲーム</span><span class="ad-title">もしも90度をピッタリ作れたら</span><span class="ad-catch">あなたは何度ズレる？ 5ラウンド勝負。</span><span class="ad-cta">挑戦する</span></a><a class="ad-creative on" style="background:linear-gradient(120deg,#222,#555 60%,#999)" href="https://st-0701.github.io/gise-pedia/"><span class="ad-kicker">全部嘘の百科事典</span><span class="ad-title">偽ペディア</span><span class="ad-catch">何を調べても虚言しか出てこない。記事の投稿もできる。</span><span class="ad-cta">調べてみる</span></a><a class="ad-creative" style="background:linear-gradient(120deg,#07331d,#149457 60%,#3ecf8e)" href="https://st-0701.github.io/charge-100/"><span class="ad-kicker">タイミングゲーム</span><span class="ad-title">充電100%ちょうどで抜け</span><span class="ad-catch">90%を超えると表示が消える。通知に負けるな。</span><span class="ad-cta">抜いてみる</span></a></div></div>
     <footer>
       S.T.GAMES 公式ホームページは <a href="https://st-0701.github.io/ST-GAMES-OFFICIAL/">こちら</a><br>
       攻略は開発者とAIアシスタントのちびが書いています。
     </footer>
   </div>
+
+<script>
+document.querySelectorAll(".ad-box").forEach(function(box, bi) {
+  var items = box.querySelectorAll(".ad-creative");
+  var cur = 0;
+  items.forEach(function(el, i) { if (el.classList.contains("on")) cur = i; });
+  setInterval(function() {
+    items[cur].classList.remove("on");
+    cur = (cur + 1) % items.length;
+    items[cur].classList.add("on");
+  }, 5000 + bi * 1300);
+});
+</script>
 </body>
 </html>
