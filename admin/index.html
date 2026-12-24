@@ -54,12 +54,39 @@
   .right { text-align: right; white-space: nowrap; }
   .empty { color: #8b94a3; font-size: 13px; padding: 12px 0; }
   footer { color: #55606f; font-size: 12px; margin-top: 30px; line-height: 1.7; }
+
+  .kinko-tools { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 0 4px; }
+  .kinko-tools button, .kinko-tools select {
+    background: #1a212d; color: #e8ecf1; border: 1px solid #2c3646;
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .kinko-tools button.on { background: #c9a959; color: #14100a; border-color: #c9a959; font-weight: bold; }
+  .kinko-tools input[type="search"], .kinko-add input[type="text"] {
+    background: #0e141d; color: #e8ecf1; border: 1px solid #2c3646;
+    border-radius: 8px; padding: 8px 12px; font-size: 14px; font-family: inherit; flex: 1; min-width: 140px;
+  }
+  .kinko-summary { color: #c6d0e0; font-size: 13.5px; line-height: 1.9; padding: 10px 0 2px; }
+  .kinko-summary b { color: #f0d48a; }
+  .act { background: #1f3a2d; color: #b9f2d2; border: 1px solid #2f6b4c; border-radius: 8px;
+    padding: 5px 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; margin: 2px 0 2px 6px; }
+  .kinko-add { display: none; gap: 8px; flex-wrap: wrap; padding: 12px 0 4px; border-top: 1px solid #1d2532; margin-top: 10px; }
+  .kinko-add.show { display: flex; }
+  .kinko-add .wide { flex-basis: 100%; }
+  .badge-rep { color: #ffb3a3; font-weight: bold; }
+
+  .kinko-item { padding: 12px 0; border-bottom: 1px solid #1d2532; }
+  .kinko-item:last-child { border-bottom: none; }
+  .kinko-item .body { font-size: 15px; line-height: 1.65; word-break: break-word; }
+  .kinko-item .meta { font-size: 12.5px; color: #8b94a3; line-height: 1.8; margin-top: 4px; }
+  .kinko-item .meta .st-in { color: #f0d48a; }
+  .kinko-item .meta .st-out { color: #7e8aa0; }
+  .kinko-item .acts { margin-top: 6px; text-align: right; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v5</span></h1>
+    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v6</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="editmode" type="button">編集モード</button><button id="refresh" type="button">更新する</button></div>
   </header>
   <div id="updated">読み込み中</div>
@@ -69,6 +96,7 @@
     <div class="card"><div class="num" id="stat-articles">-</div><div class="label">偽ペディア記事</div></div>
     <div class="card"><div class="num" id="stat-reports">-</div><div class="label">通報</div></div>
     <div class="card"><div class="num" id="stat-queue">-</div><div class="label">ひまちゃ待機（運営含む）</div></div>
+    <div class="card"><div class="num" id="stat-kinko">-</div><div class="label">金庫の中の預け物</div></div>
   </div>
 
   <h2>全作品</h2>
@@ -86,8 +114,28 @@
   <h2>解約拒否拒否 ランキング</h2>
   <div class="panel" id="kaiyaku"><div class="empty">読み込み中</div></div>
 
-  <h2>みんなの貸金庫の預け物</h2>
-  <div class="panel" id="kinko"><div class="empty">読み込み中</div></div>
+
+  <h2>みんなの貸金庫</h2>
+  <div class="panel" id="kinkoPanel">
+    <div class="kinko-summary" id="kinkoSummary">読み込み中</div>
+    <div class="kinko-tools" id="kinkoFilters">
+      <button type="button" data-f="all" class="on">全部</button>
+      <button type="button" data-f="inside">金庫の中</button>
+      <button type="button" data-f="claimed">交換済み</button>
+      <button type="button" data-f="reported">通報あり</button>
+      <input type="search" id="kinkoSearch" placeholder="本文・名前で検索">
+    </div>
+    <div id="kinko"><div class="empty">読み込み中</div></div>
+    <div class="kinko-add" id="kinkoAdd">
+      <select id="kinkoAddKind">
+        <option>ひとこと</option><option>秘密</option><option>願い</option><option>宝物</option>
+      </select>
+      <input type="text" id="kinkoAddAuthor" value="運営" maxlength="12" style="flex:0 1 130px">
+      <input type="text" id="kinkoAddBody" class="wide" maxlength="80" placeholder="運営の預け物を追加（80文字まで）">
+      <button type="button" class="act" id="kinkoAddBtn">金庫に入れる</button>
+      <button type="button" class="del" id="kinkoPurgeBtn">交換済みを全部削除</button>
+    </div>
+  </div>
 
   <h2>ひまちゃ待機</h2>
   <div class="panel" id="himacha"><div class="empty">読み込み中</div></div>
@@ -232,7 +280,7 @@ async function loadData() {
     fetchTable("charge_ranking", "select=id,name,score,pulled&order=score.desc"),
     fetchTable("kaiyaku_ranking", "select=id,name,score&order=score.desc"),
     fetchTable("chat_queue", "select=user_id"),
-    fetchTable("kinko_items", "select=id,kind,body,author,is_operator,claimed,reports,created_at&order=id.desc&limit=100")
+    fetchTable("kinko_items", "select=id,kind,body,author,is_operator,claimed,reports,created_at,claimed_at&order=id.desc&limit=200")
   ]);
   const val = function (i) { return results[i].status === "fulfilled" ? results[i].value : null; };
 
@@ -262,15 +310,8 @@ async function loadData() {
     ? tableHTML(["名前", "耐えた回数", ""], kaiyaku.map(function (r) { return [r.name, r.score + "回", { html: delBtn("kaiyaku_ranking", r.id, r.name) }]; }))
     : '<div class="empty">読み込めませんでした</div>';
 
-  const kinko = val(5);
-  document.getElementById("kinko").innerHTML = kinko
-    ? tableHTML(["預け物", "種類", "名前", "状態", "通報", ""], kinko.map(function (r) {
-        return [r.body, r.kind,
-          String(r.author || "").replace(/\/official$/, "✓") + (r.is_operator ? "（運営）" : ""),
-          r.claimed ? "交換済み" : "金庫の中", r.reports || 0,
-          { html: delBtn("kinko_items", r.id, r.body) }];
-      }))
-    : '<div class="empty">まだ表示できません（共有金庫の準備が終わると表示されます）</div>';
+  kinkoRows = val(5);
+  renderKinko();
 
   const queue = val(4);
   if (queue) {
@@ -297,6 +338,108 @@ async function refresh() {
   document.getElementById("updated").textContent =
     "最終更新 " + new Date().toLocaleString("ja-JP");
 }
+
+
+// ---------- みんなの貸金庫 管理 ----------
+let kinkoRows = null;
+let kinkoFilter = "all";
+function fmtDT(s) { return s ? new Date(s).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "-"; }
+function renderKinko() {
+  const box = document.getElementById("kinko");
+  const sum = document.getElementById("kinkoSummary");
+  document.getElementById("kinkoAdd").className = "kinko-add" + (unlocked ? " show" : "");
+  if (!kinkoRows) {
+    sum.textContent = "まだ表示できません（共有金庫の準備が終わると表示されます）";
+    box.innerHTML = '<div class="empty">読み込めませんでした</div>';
+    return;
+  }
+  const inside = kinkoRows.filter(r => !r.claimed);
+  const claimed = kinkoRows.filter(r => r.claimed);
+  const reps = kinkoRows.reduce((a, r) => a + (r.reports || 0), 0);
+  const kinds = ["ひとこと", "秘密", "願い", "宝物"].map(k =>
+    k + " " + inside.filter(r => r.kind === k).length).join(" / ");
+  sum.innerHTML = "金庫の中 <b>" + inside.length + "件</b>（" + kinds + "）<br>" +
+    "交換済み <b>" + claimed.length + "件</b>　通報合計 <b>" + reps + "件</b>";
+  const stat = document.getElementById("stat-kinko");
+  if (stat) stat.textContent = inside.length;
+  const q = document.getElementById("kinkoSearch").value.trim();
+  let rows = kinkoRows.filter(r =>
+    kinkoFilter === "all" ? true :
+    kinkoFilter === "inside" ? !r.claimed :
+    kinkoFilter === "claimed" ? r.claimed :
+    (r.reports || 0) > 0);
+  if (q) rows = rows.filter(r => (r.body + " " + (r.author || "")).includes(q));
+  if (!rows.length) { box.innerHTML = '<div class="empty">該当する預け物はありません</div>'; return; }
+  box.innerHTML = rows.map(function (r) {
+    let acts = "";
+    if (unlocked && r.claimed) acts += '<button class="act" type="button" data-act="restore" data-id="' + r.id + '">金庫に戻す</button>';
+    if (unlocked && (r.reports || 0) > 0) acts += '<button class="act" type="button" data-act="unreport" data-id="' + r.id + '">通報リセット</button>';
+    acts += delBtn("kinko_items", r.id, r.body);
+    const author = String(r.author || "").replace(/\/official$/, "✓") + (r.is_operator ? "（運営）" : "");
+    const status = r.claimed
+      ? '<span class="st-out">交換済み</span>（開けた日時 ' + fmtDT(r.claimed_at) + "）"
+      : '<span class="st-in">金庫の中</span>';
+    const rep = (r.reports || 0) > 0 ? '　<span class="badge-rep">通報 ' + r.reports + "</span>" : "";
+    return '<div class="kinko-item"><div class="body">' + esc(r.body) + "</div>" +
+      '<div class="meta">' + esc(r.kind) + "　" + esc(author) + "　" + status +
+      "<br>預けた日時 " + fmtDT(r.created_at) + rep + "</div>" +
+      (acts ? '<div class="acts">' + acts + "</div>" : "") + "</div>";
+  }).join("");
+}
+async function kinkoPatch(id, body) {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/kinko_items?id=eq." + id, {
+    method: "PATCH",
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json", Prefer: "return=representation" },
+    body: JSON.stringify(body)
+  });
+  const rows = await res.json().catch(function () { return []; });
+  if (!res.ok || !rows.length) { alert("変更できませんでした。権限設定が足りない可能性があります"); return false; }
+  return true;
+}
+document.getElementById("kinkoFilters").addEventListener("click", function (e) {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  kinkoFilter = b.dataset.f;
+  this.querySelectorAll("button").forEach(x => x.className = x === b ? "on" : "");
+  renderKinko();
+});
+document.getElementById("kinkoSearch").addEventListener("input", renderKinko);
+document.getElementById("kinko").addEventListener("click", async function (e) {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  if (b.dataset.act === "restore") {
+    if (!confirm("この預け物を金庫に戻しますか？")) return;
+    if (await kinkoPatch(b.dataset.id, { claimed: false, claimed_at: null })) refresh();
+  } else if (b.dataset.act === "unreport") {
+    if (await kinkoPatch(b.dataset.id, { reports: 0 })) refresh();
+  }
+});
+document.getElementById("kinkoAddBtn").addEventListener("click", async function () {
+  const body = document.getElementById("kinkoAddBody").value.trim();
+  const author = document.getElementById("kinkoAddAuthor").value.trim() || "運営";
+  const kind = document.getElementById("kinkoAddKind").value;
+  if (!body) { alert("本文を入れてください"); return; }
+  const res = await fetch(SUPABASE_URL + "/rest/v1/kinko_items", {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json", Prefer: "return=representation" },
+    body: JSON.stringify({ kind: kind, body: body, author: author, is_operator: true })
+  });
+  if (!res.ok) { alert("入れられませんでした"); return; }
+  document.getElementById("kinkoAddBody").value = "";
+  refresh();
+});
+document.getElementById("kinkoPurgeBtn").addEventListener("click", async function () {
+  const n = (kinkoRows || []).filter(r => r.claimed).length;
+  if (!n) { alert("交換済みはありません"); return; }
+  if (!confirm("交換済みの預け物 " + n + "件を全部削除しますか？")) return;
+  const res = await fetch(SUPABASE_URL + "/rest/v1/kinko_items?claimed=eq.true", {
+    method: "DELETE",
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, Prefer: "return=representation" }
+  });
+  const rows = await res.json().catch(function () { return []; });
+  if (!res.ok || !rows.length) { alert("削除できませんでした。権限設定が足りない可能性があります"); return; }
+  refresh();
+});
 
 document.getElementById("refresh").addEventListener("click", refresh);
 document.getElementById("editmode").addEventListener("click", toggleEditMode);
