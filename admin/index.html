@@ -117,7 +117,7 @@ const GAMES = [
     github: "https://github.com/st-0701/BORUTO" },
   { name: "もしもビスをツライチで止められたら", note: "3D版", url: "https://st-0701.github.io/ST-GAMES-OFFICIAL/tsuraichi/?v=5",
     github: "https://github.com/st-0701/ST-GAMES-OFFICIAL" },
-  { name: "みんなの貸金庫", note: "預けて、誰かのを開ける交換型", url: "https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=2",
+  { name: "みんなの貸金庫", note: "預けて、誰かのを開ける交換型", url: "https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=3",
     github: "https://github.com/st-0701/ST-GAMES-OFFICIAL" },
   { name: "ねばーるゲーム", note: "納豆を混ぜるゲーム", url: "https://st-0701.github.io/nattou/",
     github: "https://github.com/st-0701/nattou" },
@@ -265,7 +265,8 @@ async function loadData() {
   const kinko = val(5);
   document.getElementById("kinko").innerHTML = kinko
     ? tableHTML(["預け物", "種類", "名前", "状態", "通報", ""], kinko.map(function (r) {
-        return [r.body, r.kind, r.author + (r.is_operator ? "（運営）" : ""),
+        return [r.body, r.kind,
+          String(r.author || "").replace(/\/official$/, "✓") + (r.is_operator ? "（運営）" : ""),
           r.claimed ? "交換済み" : "金庫の中", r.reports || 0,
           { html: delBtn("kinko_items", r.id, r.body) }];
       }))
