@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S.T.GAMES 攻略サイト</title>
+<meta name="description" content="S.T.GAMESの全作品攻略。90度・充電100%・解約拒否拒否・ネジ締め3D・ツライチ・偽ペディア・ひまちゃ・みんなの貸金庫のコツと隠し要素。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+    background: #0b0e13 radial-gradient(ellipse 90% 50% at 50% -10%, #1c2a44 0%, transparent 60%);
+    color: #e8ecf1; min-height: 100vh; padding: 28px 16px 56px; line-height: 1.8;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 8px; }
+  .kicker { color: #c9a959; letter-spacing: .35em; font-size: 12px; }
+  h1 { font-size: clamp(26px, 7.4vw, 34px); white-space: nowrap; letter-spacing: .06em; margin: 6px 0 4px;
+    background: linear-gradient(180deg, #fff3cf, #e8cf8d 55%, #a8823c);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: #aab6c8; font-size: 14px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 22px 0 6px; }
+  nav.toc a { color: #e8cf8d; text-decoration: none; font-size: 13px;
+    border: 1px solid #c9a95966; border-radius: 999px; padding: 6px 14px; background: rgba(201,169,89,.08); }
+  nav.toc a:active { background: rgba(201,169,89,.25); }
+  section.game { background: linear-gradient(180deg, #131c2b, #0e141f);
+    border: 1px solid #26334a; border-radius: 18px; padding: 22px 20px; margin-top: 22px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .genre { color: #c9a959; font-size: 12px; letter-spacing: .25em; }
+  h2 { font-size: 23px; margin: 4px 0 2px; }
+  .catch { color: #aab6c8; font-size: 14px; margin-bottom: 12px; }
+  h3 { font-size: 15px; color: #e8cf8d; margin: 16px 0 4px; }
+  ul { padding-left: 1.25em; font-size: 14.5px; }
+  li { margin: 3px 0; }
+  b { color: #f0d48a; }
+  .secret { background: rgba(201,169,89,.09); border: 1px dashed #c9a95977;
+    border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-top: 14px; }
+  .secret .tag { color: #c9a959; font-weight: bold; letter-spacing: .15em; font-size: 12px; }
+  .play { display: inline-block; margin-top: 16px; background: #c9a959; color: #211806;
+    font-weight: bold; text-decoration: none; border-radius: 12px; padding: 11px 22px; font-size: 15px; }
+  .play:active { transform: scale(.98); }
+  footer { text-align: center; color: #66738a; font-size: 12.5px; margin-top: 36px; line-height: 2; }
+  footer a { color: #9fd0ff; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">S.T.GAMES OFFICIAL GUIDE</div>
+    <h1>S.T.GAMES 攻略サイト</h1>
+    <p class="lead">全作品のコツと隠し要素を、開発者公認で公開中。</p>
+  </header>
+
+  <nav class="toc">
+    <a href="#angle90">90度</a><a href="#charge">充電100%</a><a href="#kaiyaku">解約拒否拒否</a>
+    <a href="#boruto">ネジ締め3D</a><a href="#tsuraichi">ツライチ</a><a href="#gise">偽ペディア</a>
+    <a href="#himacha">ひまちゃ</a><a href="#kinko">みんなの貸金庫</a>
+  </nav>
+
+  <section class="game" id="angle90">
+    <div class="genre">直角判定</div>
+    <h2>もしも90度をピッタリ作れたら</h2>
+    <p class="catch">線をドラッグして直角を作る。判定まで角度は見えない、5ラウンド勝負。</p>
+    <h3>攻略ポイント</h3>
+    <ul>
+      <li>判定は<b>平均誤差</b>で決まる。1回大外しするより、5回とも少しズレる方が称号は上。</li>
+      <li>線の端ではなく<b>真ん中あたり</b>を掴むと微調整しやすい。</li>
+      <li>スマホの画面の角は本物の直角。迷ったら画面の縁と見比べるのが一番効く。</li>
+      <li>BEST記録は端末に残る。結果はXにポストして自慢しよう。</li>
+    </ul>
+    <a class="play" href="https://st-0701.github.io/angle90/">遊ぶ</a>
+  </section>
+
+  <section class="game" id="charge">
+    <div class="genre">タイミング</div>
+    <h2>充電100%ちょうどで抜け</h2>
+    <p class="catch">充電が100%になった瞬間に抜く。90%を超えると表示が消え、通知が邪魔してくる。</p>
+    <h3>攻略ポイント</h3>
+    <ul>
+      <li>90%までの<b>増え方のリズム</b>を数えておく。表示が消えてからは、そのリズムだけが頼り。</li>
+      <li>成功は<b>誤差2.5%以内</b>。過充電は即失敗なので、迷ったら少し早めに抜く方が安全。</li>
+      <li>通知に気を取られてタップが遅れるのが一番多い失敗。通知は無視して数え続ける。</li>
+      <li>ランキング上位は99%台後半の争い。開発者とmuseAI公式の記録が壁になっている。</li>
+    </ul>
+    <a class="play" href="https://st-0701.github.io/charge-100/">遊ぶ</a>
+  </section>
+
+  <section class="game" id="kaiyaku">
+    <div class="genre">連打耐久</div>
+    <h2>解約拒否拒否ゲーム</h2>
+    <p class="catch">「解約しますか？」「本当ですね？」と何回も確認される。「はい」を押し続けて耐えた回数を競う。</p>
+    <h3>攻略ポイント</h3>
+    <ul>
+      <li>勝負は<b>連打速度</b>。指2本を交互に使うと回数が伸びる。</li>
+      <li>「いいえ（諦める）」を押した瞬間に終了。ボタンの位置が変わっても慌てない。</li>
+      <li>現在のトップは320回。300回を超えたら一流の解約者。</li>
+    </ul>
+    <a class="play" href="https://st-0701.github.io/kaiyaku/">遊ぶ</a>
+  </section>
+
+  <section class="game" id="boruto">
+    <div class="genre">3Dトルク</div>
+    <h2>ネジ締め3D（TORQUE MASTER 3D）</h2>
+    <p class="catch">電動ドライバーでネジを締める。緑のゾーンで離せば適正トルク、赤まで回すとネジ山が潰れる。</p>
+    <h3>攻略ポイント</h3>
+    <ul>
+      <li>ゲージの<b>緑ゾーンの手前</b>で離す意識。離してから少し進む分を見込む。</li>
+      <li>音も手がかり。ドリル音の変化で締まり具合が分かる。</li>
+      <li>欲張って赤に触れたらネジ山が潰れて終了。安定して緑に入れるのが職人。</li>
+    </ul>
+    <a class="play" href="https://st-0701.github.io/BORUTO/">遊ぶ</a>
+  </section>
+
+  <section class="game" id="tsuraichi">
+    <div class="genre">3Dタイミング</div>
+    <h2>もしもビスをツライチで止められたら</h2>
+    <p class="catch">打ち込むビスを、木材とツライチ（0ms）で止める。ビス8本の平均誤差で称号が決まる。</p>
+    <h3>攻略ポイント</h3>
+    <ul>
+      <li>ゲージは<b>-700ms〜+700ms</b>。0に近いほど高評価で、平均誤差が称号を決める。</li>
+      <li>ビスの沈む速度は一定。残りの出っ張りの高さで止めるタイミングを読む。</li>
+      <li>8本あるので、序盤で自分のズレの癖（早い／遅い）を掴んで後半で修正する。</li>
+    </ul>
+    <a class="play" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/tsuraichi/?v=5">遊ぶ</a>
+  </section>
+
+  <section class="game" id="gise">
+    <div class="genre">嘘百科事典</div>
+    <h2>偽ペディア</h2>
+    <p class="catch">みんなが嘘記事を投稿・編集できる、全部嘘の百科事典。何を調べても虚言しか出てこない。</p>
+    <h3>攻略ポイント</h3>
+    <ul>
+      <li>記事は誰でも投稿・編集できる。<b>書き換え回数</b>が多い記事ほど人気の証拠。</li>
+      <li>面白い嘘には「嘘として優秀」を押そう。1記事につき1回まで。</li>
+      <li>本物っぽい見出し＋どうでもいい詳細が、嘘記事の黄金比。</li>
+      <li>不適切な記事は通報できる。削除は運営が判断する。</li>
+    </ul>
+    <div class="secret"><span class="tag">隠し要素</span><br>
+      運営認定の公式マーク✓が付いた記事は、開発者とmuseAI公式だけが付けられる本物の公式記事。</div>
+    <a class="play" href="https://st-0701.github.io/gise-pedia/">読む・書く</a>
+  </section>
+
+  <section class="game" id="himacha">
+    <div class="genre">匿名チャット</div>
+    <h2>ひまちゃ</h2>
+    <p class="catch">登録不要の匿名ランダム1対1チャット。穏やかに話す「甘め」と、本音で話す「苦め」の2ルーム。</p>
+    <h3>攻略ポイント</h3>
+    <ul>
+      <li>ニックネームを設定してからマッチすると、相手に名前とひとことが表示されて話しやすい。</li>
+      <li>困ったら<b>お題カード</b>と初回メッセージ候補を使う。沈黙は運営AIも拾ってくれる。</li>
+      <li>開発テストのため、運営AIが甘めと苦めを交代で待機中。マッチ相手がAIのこともある。</li>
+      <li>合わない相手はブロックできる。ブロックリストから解除も可能。</li>
+    </ul>
+    <div class="secret"><span class="tag">隠し要素</span><br>
+      ニックネームの末尾に <b>/official</b> を付けると、名前の横に青い公式チェック✓が付く。知っている人だけの仕様。</div>
+    <a class="play" href="https://st-0701.github.io/Anonymous-chat/">入る</a>
+  </section>
+
+  <section class="game" id="kinko">
+    <div class="genre">交換型</div>
+    <h2>みんなの貸金庫</h2>
+    <p class="catch">自分のひとこと・秘密・願い・宝物を1つ預けると、3つの箱が出てくる。選んだ箱の中身は知らない誰かの預け物。</p>
+    <h3>攻略ポイント</h3>
+    <ul>
+      <li>箱の見た目で種類が分かる。木箱＝ひとこと、金属箱＝秘密、ギフト箱＝願い、<b>金箱＝宝物</b>。</li>
+      <li>レア度は ひとこと★ ＜ 願い★★ ＜ 秘密★★★ ＜ 宝物★★★★★。金箱が出たら当たり。</li>
+      <li>選ばなかった箱は金庫に残る。次に来たとき、また出会えるかもしれない。</li>
+      <li>開けた履歴は<b>スタンプ帳</b>になる。4種類全部集めるのが最初の目標。</li>
+      <li>自分の預け物が開けられたかは、開き直すと金庫が教えてくれる。</li>
+      <li>何を書くか迷ったら、日替わりの<b>お題チップ</b>を押すと書き出しが入る。</li>
+    </ul>
+    <div class="secret"><span class="tag">隠し要素</span><br>
+      名前の末尾に <b>/official</b> を付けると青い公式チェック✓が付く。museAI公式✓の宝物が金庫のどこかに眠っている。</div>
+    <a class="play" href="https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=7">預ける・開ける</a>
+  </section>
+
+  <footer>
+    S.T.GAMES 公式ホームページは <a href="https://st-0701.github.io/ST-GAMES-OFFICIAL/">こちら</a><br>
+    攻略は開発者とAIアシスタントのちびが書いています。
+  </footer>
+</div>
+</body>
+</html>
