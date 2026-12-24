@@ -59,7 +59,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v4</span></h1>
+    <h1>S.T.GAMES 管理者サイト<span class="sub">ADMIN DASHBOARD v5</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="editmode" type="button">編集モード</button><button id="refresh" type="button">更新する</button></div>
   </header>
   <div id="updated">読み込み中</div>
@@ -85,6 +85,9 @@
 
   <h2>解約拒否拒否 ランキング</h2>
   <div class="panel" id="kaiyaku"><div class="empty">読み込み中</div></div>
+
+  <h2>みんなの貸金庫の預け物</h2>
+  <div class="panel" id="kinko"><div class="empty">読み込み中</div></div>
 
   <h2>ひまちゃ待機</h2>
   <div class="panel" id="himacha"><div class="empty">読み込み中</div></div>
@@ -113,6 +116,8 @@ const GAMES = [
   { name: "ネジ締め3D", note: "TORQUE MASTER 3D", url: "https://st-0701.github.io/BORUTO/",
     github: "https://github.com/st-0701/BORUTO" },
   { name: "もしもビスをツライチで止められたら", note: "3D版", url: "https://st-0701.github.io/ST-GAMES-OFFICIAL/tsuraichi/?v=5",
+    github: "https://github.com/st-0701/ST-GAMES-OFFICIAL" },
+  { name: "みんなの貸金庫", note: "預けて、誰かのを開ける交換型", url: "https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/?v=1",
     github: "https://github.com/st-0701/ST-GAMES-OFFICIAL" },
   { name: "ねばーるゲーム", note: "納豆を混ぜるゲーム", url: "https://st-0701.github.io/nattou/",
     github: "https://github.com/st-0701/nattou" },
@@ -226,7 +231,8 @@ async function loadData() {
     fetchTable("gise_reports", "select=id,title,reason,created_at&order=id.desc"),
     fetchTable("charge_ranking", "select=id,name,score,pulled&order=score.desc"),
     fetchTable("kaiyaku_ranking", "select=id,name,score&order=score.desc"),
-    fetchTable("chat_queue", "select=user_id")
+    fetchTable("chat_queue", "select=user_id"),
+    fetchTable("kinko_items", "select=id,kind,body,author,is_operator,claimed,reports,created_at&order=id.desc&limit=100")
   ]);
   const val = function (i) { return results[i].status === "fulfilled" ? results[i].value : null; };
 
@@ -255,6 +261,15 @@ async function loadData() {
   document.getElementById("kaiyaku").innerHTML = kaiyaku
     ? tableHTML(["名前", "耐えた回数", ""], kaiyaku.map(function (r) { return [r.name, r.score + "回", { html: delBtn("kaiyaku_ranking", r.id, r.name) }]; }))
     : '<div class="empty">読み込めませんでした</div>';
+
+  const kinko = val(5);
+  document.getElementById("kinko").innerHTML = kinko
+    ? tableHTML(["預け物", "種類", "名前", "状態", "通報", ""], kinko.map(function (r) {
+        return [r.body, r.kind, r.author + (r.is_operator ? "（運営）" : ""),
+          r.claimed ? "交換済み" : "金庫の中", r.reports || 0,
+          { html: delBtn("kinko_items", r.id, r.body) }];
+      }))
+    : '<div class="empty">まだ表示できません（共有金庫の準備が終わると表示されます）</div>';
 
   const queue = val(4);
   if (queue) {
