@@ -261,7 +261,7 @@ function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","
 function nameHtml(name){
   let n = String(name || "名無しの王様");
   let badge = "";
-  if (n.endsWith("/official")) { n = n.slice(0, -9) || "名無しの王様"; badge = '<span class="badge">✓</span>'; }
+  if (n.endsWith("/official") || n.endsWith("/officia")) { n = n.replace(/\/officia?l?$/, "") || "名無しの王様"; badge = '<span class="badge">✓</span>'; }
   return esc(n) + badge;
 }
 function fmtSec(sec){
