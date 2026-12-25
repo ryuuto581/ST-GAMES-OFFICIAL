@@ -503,7 +503,7 @@ document.querySelectorAll(".ad-box").forEach(function(box, bi) {
         '<span class="rank-num r' + (i + 1) + '">' + (i + 1) + '</span>' +
         '<span class="rank-thumb grad" style="background:' + g.grad + '">' + g.short + '</span>' +
         '<span class="rank-title">' + g.title + '<small>' + g.genre + '</small></span>' +
-        '<span class="rank-clicks">' + r.clicks + '<small> クリック</small></span></a>';
+        '<span class="rank-clicks">' + r.clicks + '<small> アクセス</small></span></a>';
     }).join("");
     var now = new Date();
     updated.textContent = "リアルタイム更新 " +
@@ -527,17 +527,27 @@ document.querySelectorAll(".ad-box").forEach(function(box, bi) {
   }
   load();
   setInterval(load, 15000);
-  document.querySelectorAll("section.game").forEach(function(sec) {
-    var link = sec.querySelector(".play");
-    if (!link) return;
-    link.addEventListener("click", function() {
-      fetch(SB + "/rpc/kouryaku_click", {
-        method: "POST", keepalive: true,
-        headers: {apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json"},
-        body: JSON.stringify({p_game: sec.id})
-      }).then(function() { setTimeout(load, 600); }).catch(function() {});
-    });
-  });
+  // アクセス集計：各作品の攻略が画面に表示されたら1回数える（同じ訪問では作品ごとに1回まで）
+  var counted = {};
+  try { counted = JSON.parse(sessionStorage.getItem("kouryaku_access") || "{}"); } catch (e) {}
+  function countAccess(id) {
+    if (!id || counted[id]) return;
+    counted[id] = 1;
+    try { sessionStorage.setItem("kouryaku_access", JSON.stringify(counted)); } catch (e) {}
+    fetch(SB + "/rpc/kouryaku_click", {
+      method: "POST", keepalive: true,
+      headers: {apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({p_game: id})
+    }).then(function() { setTimeout(load, 600); }).catch(function() {});
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) {
+        if (en.isIntersecting) { countAccess(en.target.id); io.unobserve(en.target); }
+      });
+    }, {threshold: 0.25});
+    document.querySelectorAll("section.game").forEach(function(sec) { io.observe(sec); });
+  }
 })();
 </script>
 
