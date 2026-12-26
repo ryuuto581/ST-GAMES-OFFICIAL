@@ -300,51 +300,67 @@ function totalMinLeft(){
 }
 /* ---------- soft-body clothes ---------- */
 const DEFS=[
- {tex:"white", tint:"rgba(255,255,255,0)", kind:"shirt", s:1.05},
- {tex:"blue",  tint:"rgba(30,70,150,.18)", kind:"shirt", s:.98},
- {tex:"yellow",tint:"rgba(255,190,0,.10)", kind:"towel", s:1.0},
- {tex:"red",   tint:"rgba(180,20,40,.14)", kind:"towel", s:.92},
- {tex:"green", tint:"rgba(40,110,70,.16)", kind:"hoodie",s:1.08},
- {tex:"white", tint:"rgba(150,180,220,.34)",kind:"shirt", s:.9},
- {tex:"blue",  tint:"rgba(20,30,80,.34)",  kind:"pants", s:1.0},
- {tex:"yellow",tint:"rgba(255,120,150,.30)",kind:"towel", s:.78},
- {tex:"white", tint:"rgba(90,90,100,.30)", kind:"sock",  s:.55},
- {tex:"red",   tint:"rgba(255,255,255,.22)",kind:"sock", s:.5}
+ {tex:"white", tint:"rgba(255,255,255,0)", kind:"shirt", s:1.02, pattern:"stripe"},
+ {tex:"white", tint:"rgba(90,140,205,.42)",kind:"shirt", s:.95},
+ {tex:"yellow",tint:"rgba(215,195,165,.38)",kind:"towel", s:.98, pattern:"check"},
+ {tex:"red",   tint:"rgba(255,175,195,.38)",kind:"towel", s:.9},
+ {tex:"white", tint:"rgba(55,115,78,.5)",   kind:"hoodie",s:1.06},
+ {tex:"white", tint:"rgba(120,126,135,.45)",kind:"shirt", s:.92},
+ {tex:"white", tint:"rgba(24,34,82,.58)",   kind:"pants", s:1.0},
+ {tex:"yellow",tint:"rgba(255,205,60,.18)", kind:"towel", s:.76}
 ];
 let clothes=[],particles=[];
-function shapeRadius(kind,a){
-  const crumple=.09*Math.cos(a*5+1.3)+.06*Math.cos(a*8);
-  if(kind==="shirt")return 1+.20*Math.cos(a*2)-.14*Math.abs(Math.sin(a))+crumple;
-  if(kind==="pants")return .80+.36*Math.abs(Math.sin(a))+.08*Math.cos(a*6);
-  if(kind==="sock")return .70+.44*Math.abs(Math.sin(a))+.07*Math.cos(a*5);
-  if(kind==="hoodie")return 1.0+.15*Math.cos(a*3)+crumple;
-  return .92+.18*Math.cos(a*2+1)+crumple;
+/* real garment silhouettes, local coords -1..1 */
+const OUTLINES={
+ shirt:[[-.28,-.92],[-.62,-.78],[-1,-.34],[-.78,-.08],[-.58,-.2],[-.56,.92],[.56,.92],[.58,-.2],[.78,-.08],[1,-.34],[.62,-.78],[.28,-.92],[0,-.74]],
+ hoodie:[[-.3,-.98],[-.66,-.8],[-1,-.3],[-.8,-.02],[-.6,-.16],[-.58,.94],[.58,.94],[.6,-.16],[.8,-.02],[1,-.3],[.66,-.8],[.3,-.98],[0,-.8]],
+ pants:[[-.52,-.95],[.52,-.95],[.58,-.2],[.62,.95],[.16,.95],[0,.05],[-.16,.95],[-.62,.95],[-.58,-.2]],
+ towel:[[-.95,-.62],[-.4,-.78],[.35,-.7],[.95,-.6],[.9,.1],[.96,.66],[.3,.8],[-.4,.72],[-.94,.62],[-.88,-.05]],
+ sock:[[-.34,-.95],[.3,-.95],[.32,.25],[.85,.55],[.82,.92],[.1,.95],[-.34,.6]]
+};
+function resampleOutline(kind,n){
+  const poly=OUTLINES[kind],seg=[];
+  let total=0;
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length];
+    const d=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push(d);total+=d;
+  }
+  const out=[];let target=0,acc=0,i=0;
+  for(let k=0;k<n;k++){
+    target=total*k/n;
+    while(i<poly.length-1&&acc+seg[i]<target){acc+=seg[i];i++}
+    const a=poly[i],b=poly[(i+1)%poly.length],t=seg[i]?(target-acc)/seg[i]:0;
+    out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+  }
+  return out;
 }
 function buildClothes(keep){
   const old=clothes.map(c=>({x:c.cx/W,y:c.cy/H}));
   clothes=[];particles=[];
   const big=phase().big?1.22:1;
-  DEFS.slice(0,8).forEach((d,i)=>{
-    const n=d.kind==="sock"?11:16;
-    const base=R*.34*d.s*big;
+  DEFS.forEach((d,i)=>{
+    const n=22;
+    const base=R*.37*d.s*big;
     const spread=[[-.48,.30],[.05,.48],[.5,.26],[-.22,.05],[.34,-.08],[-.55,-.12],[.12,.18],[-.05,-.34]][i%8];
     const cx=keep&&old[i]?old[i].x*W:CX+spread[0]*R;
     const cy=keep&&old[i]?old[i].y*H:CY+spread[1]*R;
-    const rot=Math.random()*TAU,pts=[];
-    for(let k=0;k<n;k++){
-      const a=rot+k/n*TAU,rr=base*shapeRadius(d.kind,k/n*TAU);
-      const p={x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr*.82,px:0,py:0,r:R*.045,garment:i,ox:Math.cos(a)*rr,oy:Math.sin(a)*rr*.82};
-      p.px=p.x;p.py=p.y;pts.push(p);particles.push(p);
+    const rot=Math.random()*TAU,pts=[],ca=Math.cos(rot),sa=Math.sin(rot);
+    for(const[ox0,oy0]of resampleOutline(d.kind,n)){
+      const ox=(ox0*ca-oy0*sa)*base,oy=(ox0*sa+oy0*ca)*base*.92;
+      const p={x:cx+ox,y:cy+oy,px:cx+ox,py:cy+oy,r:R*.04,garment:i,ox,oy};
+      pts.push(p);particles.push(p);
     }
     const center={x:cx,y:cy,px:cx,py:cy,r:R*.05,garment:i,center:true,ox:0,oy:0};
     particles.push(center);
     const springs=[];
     for(let k=0;k<n;k++){
-      springs.push([pts[k],pts[(k+1)%n],dist(pts[k],pts[(k+1)%n]),.55]);
-      springs.push([pts[k],pts[(k+2)%n],dist(pts[k],pts[(k+2)%n]),.10]);
-      springs.push([pts[k],center,dist(pts[k],center),.30]);
+      springs.push([pts[k],pts[(k+1)%n],dist(pts[k],pts[(k+1)%n]),.5]);
+      springs.push([pts[k],pts[(k+2)%n],dist(pts[k],pts[(k+2)%n]),.07]);
+      springs.push([pts[k],pts[(k+5)%n],dist(pts[k],pts[(k+5)%n]),.045]);
+      springs.push([pts[k],center,dist(pts[k],center),.26]);
     }
-    clothes.push({...d,pts,center,springs,cx,cy,base,z:(i%3-1)*.5,wet:1,angle:rot,thudCd:0});
+    clothes.push({...d,pts,center,springs,cx,cy,base,z:(i%3-1)*.5,wet:1,angle:rot,thudCd:0,
+      flip:Math.random()*TAU,flipV:0,seed:Math.random()*100});
   });
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -423,7 +439,7 @@ function stepPhysics(dt){
       let gx=0,gy=0;for(const q of c.pts){gx+=q.x;gy+=q.y}gx/=c.pts.length;gy/=c.pts.length;
       let dot=0,cross=0;
       for(const q of c.pts){const dx=q.x-gx,dy=q.y-gy;dot+=q.ox*dx+q.oy*dy;cross+=q.ox*dy-q.oy*dx}
-      const ang=Math.atan2(cross,dot),ca=Math.cos(ang),sa=Math.sin(ang),k=phase().dry?.04:.015;
+      const ang=Math.atan2(cross,dot),ca=Math.cos(ang),sa=Math.sin(ang),k=phase().dry?.032:.011;c.angle=ang;
       for(const q of c.pts){
         const tx=gx+q.ox*ca-q.oy*sa,ty=gy+q.ox*sa+q.oy*ca;
         q.x+=(tx-q.x)*k;q.y+=(ty-q.y)*k;
@@ -435,7 +451,16 @@ function stepPhysics(dt){
   }
   for(const c of clothes){
     c.cx=c.center.x;c.cy=c.center.y;
-    const p0=c.pts[0];c.angle=Math.atan2(p0.y-c.cy,p0.x-c.cx);
+    /* flipping over while falling */
+    const fvy=(c.center.y-c.center.py)/Math.max(dt,.001);
+    if(fvy>R*.7&&Math.abs(omega)<2.4)c.flipV=lerp(c.flipV,2.6,dt*2);
+    else c.flipV=lerp(c.flipV,0,dt*3);
+    c.flip+=c.flipV*dt;
+    /* water drips off lifted wet cloth */
+    if(c.wet>.6&&c.cy<CY+R*.25&&Math.random()<.35){
+      const q=c.pts[Math.floor(Math.random()*c.pts.length)];
+      if(q.y>c.cy)drops.push({x:q.x,y:q.y,vx:0,vy:R*.3,r:1+Math.random()*1.4});
+    }
     c.wet=lerp(c.wet,phase().dry?.25:1,dt*.25);
     const cvy=(c.center.y-c.center.py)/Math.max(dt,.001);
     const zT=Math.abs(omega)>2.4?.25:cvy>R*.55?.75:cvy<-R*.4?-.65:0;
@@ -594,10 +619,71 @@ function garmentPath(c){
     ctx.quadraticCurveTo(p.x,p.y,(p.x+q.x)/2,(p.y+q.y)/2);}
   ctx.closePath();
 }
+function drawGarmentDetails(c){
+  ctx.save();ctx.translate(c.cx,c.cy);ctx.rotate(c.angle);
+  ctx.scale(c.base,c.base*.92);
+  const seam="rgba(30,40,55,.4)",stitch="rgba(255,255,255,.55)";
+  ctx.lineWidth=.022;
+  if(c.pattern==="stripe"){
+    ctx.fillStyle="rgba(70,130,200,.4)";
+    for(let x=-.85;x<.9;x+=.24)ctx.fillRect(x,-1.05,.1,2.1);
+  }
+  if(c.pattern==="check"){
+    ctx.fillStyle="rgba(190,90,80,.28)";
+    for(let x=-.95;x<1;x+=.34)ctx.fillRect(x,-.85,.13,1.7);
+    for(let y=-.8;y<.85;y+=.34)ctx.fillRect(-1,y,2,.13);
+  }
+  ctx.strokeStyle=seam;ctx.setLineDash([]);
+  if(c.kind==="shirt"||c.kind==="hoodie"){
+    /* collar ribbing */
+    ctx.beginPath();ctx.arc(0,-.9,.3,Math.PI*.12,Math.PI*.88);ctx.stroke();
+    ctx.beginPath();ctx.arc(0,-.9,.24,Math.PI*.12,Math.PI*.88);ctx.stroke();
+    /* sleeve seams */
+    ctx.beginPath();ctx.moveTo(-.6,-.72);ctx.quadraticCurveTo(-.52,-.35,-.56,-.14);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(.6,-.72);ctx.quadraticCurveTo(.52,-.35,.56,-.14);ctx.stroke();
+    /* hem stitch */
+    ctx.strokeStyle=stitch;ctx.setLineDash([.05,.04]);ctx.lineWidth=.016;
+    ctx.beginPath();ctx.moveTo(-.54,.8);ctx.lineTo(.54,.8);ctx.stroke();ctx.setLineDash([]);
+    if(c.kind==="hoodie"){
+      /* hood + kangaroo pocket + drawstrings */
+      ctx.strokeStyle=seam;ctx.lineWidth=.022;
+      ctx.beginPath();ctx.arc(0,-.86,.42,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-.34,.42);ctx.lineTo(.34,.42);ctx.lineTo(.42,.82);ctx.lineTo(-.42,.82);ctx.closePath();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-.12,-.72);ctx.quadraticCurveTo(-.16,-.45,-.1,-.3);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(.12,-.72);ctx.quadraticCurveTo(.16,-.45,.1,-.3);ctx.stroke();
+    }else{
+      /* chest pocket */
+      ctx.strokeStyle=seam;ctx.lineWidth=.018;
+      ctx.strokeRect(-.42,-.42,.26,.3);
+    }
+  }
+  if(c.kind==="pants"){
+    /* waistband, button, fly, leg hems */
+    ctx.strokeStyle=seam;ctx.lineWidth=.022;
+    ctx.beginPath();ctx.moveTo(-.52,-.78);ctx.lineTo(.52,-.78);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-.78);ctx.lineTo(0,-.34);ctx.stroke();
+    ctx.fillStyle="rgba(220,225,230,.85)";
+    ctx.beginPath();ctx.arc(0,-.87,.045,0,TAU);ctx.fill();
+    ctx.strokeStyle=stitch;ctx.setLineDash([.05,.04]);ctx.lineWidth=.016;
+    ctx.beginPath();ctx.moveTo(-.6,.82);ctx.lineTo(-.18,.82);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(.18,.82);ctx.lineTo(.6,.82);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle=seam;
+    ctx.beginPath();ctx.moveTo(-.5,-.74);ctx.quadraticCurveTo(-.34,-.5,-.3,-.34);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(.5,-.74);ctx.quadraticCurveTo(.34,-.5,.3,-.34);ctx.stroke();
+  }
+  if(c.kind==="towel"){
+    ctx.strokeStyle=stitch;ctx.setLineDash([.06,.045]);ctx.lineWidth=.018;
+    ctx.strokeRect(-.82,-.55,1.64,1.18);ctx.setLineDash([]);
+  }
+  /* laundry tag */
+  ctx.fillStyle="rgba(250,250,246,.9)";ctx.fillRect(.3,.62,.17,.12);
+  ctx.fillStyle="rgba(90,100,115,.8)";ctx.fillRect(.33,.66,.11,.018);ctx.fillRect(.33,.7,.08,.018);
+  ctx.restore();
+}
 function drawGarment(c){
   ctx.save();
   const ds=.93+c.z*.09;
-  ctx.translate(c.cx,c.cy);ctx.scale(ds,ds);ctx.translate(-c.cx,-c.cy);
+  ctx.translate(c.cx,c.cy);ctx.scale(ds*(0.82+0.18*Math.abs(Math.cos(c.flip))),ds);ctx.translate(-c.cx,-c.cy);
   ctx.globalAlpha=.9+c.z*.1;
   ctx.shadowColor="rgba(8,16,26,.45)";ctx.shadowBlur=R*(.03+c.z*.03);ctx.shadowOffsetY=R*(.015+c.z*.025);
   garmentPath(c);ctx.fillStyle="#dfe5ea";ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
@@ -608,13 +694,36 @@ function drawGarment(c){
     const s=c.base*4.4;ctx.drawImage(tex,-s/2,-s/2,s,s*tex.naturalHeight/tex.naturalWidth);ctx.restore();
   }
   ctx.fillStyle=c.tint;ctx.fillRect(c.cx-c.base*1.7,c.cy-c.base*1.7,c.base*3.4,c.base*3.4);
-  ctx.fillStyle="rgba(120,128,138,.16)";ctx.fillRect(c.cx-c.base*1.7,c.cy-c.base*1.7,c.base*3.4,c.base*3.4);
+  ctx.fillStyle=Math.cos(c.flip)<0?"rgba(70,80,95,.30)":"rgba(120,128,138,.16)";ctx.fillRect(c.cx-c.base*1.7,c.cy-c.base*1.7,c.base*3.4,c.base*3.4);
   /* folds from particle stretch */
   for(let i=0;i<c.pts.length;i++){
     const p=c.pts[i],q=c.pts[(i+3)%c.pts.length];
-    ctx.strokeStyle=i%2?"rgba(20,28,40,.11)":"rgba(255,255,255,.13)";
+    ctx.strokeStyle=i%2?"rgba(20,28,40,.17)":"rgba(255,255,255,.19)";
     ctx.lineWidth=R*.02;ctx.beginPath();
     ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo(c.center.x+(p.x-c.center.x)*.25,c.center.y+(p.y-c.center.y)*.25,q.x,q.y);ctx.stroke();
+  }
+  drawGarmentDetails(c);
+  /* wet sheen streaks */
+  if(c.wet>.4){
+    ctx.save();ctx.translate(c.cx,c.cy);ctx.rotate(c.angle);
+    ctx.strokeStyle=`rgba(255,255,255,${.16*c.wet})`;ctx.lineCap="round";
+    for(let i=0;i<3;i++){
+      ctx.lineWidth=c.base*.07;
+      ctx.beginPath();
+      ctx.moveTo(-c.base*.5+i*c.base*.34,-c.base*.55);
+      ctx.quadraticCurveTo(-c.base*.35+i*c.base*.34,0,-c.base*.48+i*c.base*.34,c.base*.55);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  /* foam stuck on the cloth */
+  if(foamAmt>.08){
+    ctx.fillStyle=`rgba(250,253,255,${.32*foamAmt})`;
+    for(let i=0;i<9;i++){
+      const q=c.pts[(i*3+Math.floor(c.seed))%c.pts.length];
+      const rr=R*(.012+((i*37+Math.floor(c.seed))%10)/10*.02);
+      ctx.beginPath();ctx.arc(q.x+(c.center.x-q.x)*.18,q.y+(c.center.y-q.y)*.18,rr,0,TAU);ctx.fill();
+    }
   }
   const g=ctx.createRadialGradient(c.cx-c.base*.45,c.cy-c.base*.55,c.base*.1,c.cx,c.cy,c.base*1.65);
   g.addColorStop(0,"rgba(255,255,255,.30)");g.addColorStop(.55,"rgba(255,255,255,0)");
