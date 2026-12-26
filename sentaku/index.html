@@ -414,7 +414,7 @@ function collideParticles(){
       a.x-=dx;a.y-=dy;b.x+=dx;b.y+=dy;
     }}
 }
-const DRUM_CY=()=>CY-R*.015,DRUM_RX=()=>R*.975,DRUM_RY=()=>R*.968;
+const DRUM_CY=()=>CY,DRUM_RX=()=>R*.975,DRUM_RY=()=>R*.968;
 function collideWalls(dt){
   for(const p of particles){
     let dx=p.x-CX,dy=p.y-DRUM_CY();let d=Math.hypot(dx,dy)||.001;
@@ -466,7 +466,7 @@ function updateShower(dt){
   if(showerOn()){
     for(let i=0;i<7;i++){
       const a=-Math.PI/2+(Math.random()-.5)*1.5;
-      drops.push({x:CX+Math.cos(a)*R*.9,y:DRUM_CY()+Math.sin(a)*R*.84,
+      drops.push({x:CX+Math.cos(a)*R*.9,y:CY+Math.sin(a)*R*.9,
         vx:-Math.cos(a)*R*(.7+Math.random()*.7),vy:-Math.sin(a)*R*.25+R*.4,r:1+Math.random()*1.8});
     }
   }
@@ -497,15 +497,8 @@ function drawDrum(){
   g.addColorStop(0,"#c9d2d8");g.addColorStop(.55,"#7e8a93");g.addColorStop(1,"#39424b");
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   if(TEX.drum.complete&&TEX.drum.naturalWidth){
-    ctx.save();ctx.translate(CX,DRUM_CY()-R*.07);ctx.rotate(drumAngle);
-    const s=R*2.02;ctx.globalAlpha=.96;ctx.drawImage(TEX.drum,-s/2,-s/2,s,s);ctx.restore();
-    ctx.save();ctx.beginPath();ctx.ellipse(CX,DRUM_CY(),DRUM_RX(),DRUM_RY(),0,0,TAU);ctx.clip();
-    const wg=ctx.createLinearGradient(0,DRUM_CY()-R,0,DRUM_CY()+R);
-    wg.addColorStop(0,"rgba(10,16,24,.34)");wg.addColorStop(.35,"rgba(10,16,24,0)");
-    wg.addColorStop(.8,"rgba(10,16,24,0)");wg.addColorStop(1,"rgba(10,16,24,.22)");
-    ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);ctx.restore();
-    ctx.beginPath();ctx.ellipse(CX,DRUM_CY(),DRUM_RX(),DRUM_RY(),0,0,TAU);
-    ctx.strokeStyle="rgba(210,222,232,.4)";ctx.lineWidth=2.5;ctx.stroke();
+    ctx.save();ctx.translate(CX,CY);ctx.rotate(drumAngle);
+    const s=R*2.24;ctx.globalAlpha=.96;ctx.drawImage(TEX.drum,-s/2,-s/2,s,s);ctx.restore();
   }
   ctx.fillStyle="rgba(25,45,70,.07)";ctx.fillRect(0,0,W,H);
   /* lifters over the photo, aligned with physics */
