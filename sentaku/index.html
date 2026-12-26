@@ -36,11 +36,12 @@ body:not([data-view="whole"]) .controls,body:not([data-view="whole"]) .colors,bo
  appearance:none;border:1px solid rgba(255,255,255,.35);background:rgba(16,24,36,.88);color:#fff;border-radius:999px;
  padding:13px 22px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.35);
  backdrop-filter:blur(10px);transition:transform .5s cubic-bezier(.22,.9,.24,1)}
-body:not([data-view="whole"]) #backBtn{transform:translate(-50%,0)}
+body:not([data-view="whole"]) #backBtn{transform:translate(-50%,0);visibility:visible}
+body[data-view="whole"] #backBtn,body[data-view="whole"] .viewhint{visibility:hidden}
 .viewhint{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-70px);z-index:50;
  background:rgba(16,24,36,.82);color:#eaf4ff;border-radius:999px;padding:9px 16px;font-size:12px;font-weight:900;
  transition:transform .5s;pointer-events:none;white-space:nowrap}
-body:not([data-view="whole"]) .viewhint{transform:translate(-50%,0)}
+body:not([data-view="whole"]) .viewhint{transform:translate(-50%,0);visibility:visible}
 .settings{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
 .settings button{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#cbd8e8;border-radius:8px;padding:6px 1px;font:inherit;font-size:10px;font-weight:900;cursor:pointer}
 .settings button.on{background:#123a52;color:#9fe8ff;border-color:#2b7ea6}
@@ -135,7 +136,7 @@ footer a{color:#5d6b7a}
         </div>
         <div class="panel" aria-label="カラー液晶タッチパネル">
           <div class="row"><span id="phase">洗い</span><span id="remain">38<small> 分</small></span></div>
-          <div id="finish">終了予定 --:--</div>
+          <div id="finish">終了予定 --:--</div><div id="rpm" style="font-size:10px;color:#7fd8ff;font-weight:800;text-align:right"></div>
           <div class="progress"><div id="bar"></div></div>
           <div class="steps" id="steps"><span>洗い</span><span>すすぎ</span><span>脱水</span><span>乾燥</span></div>
           <div class="courses" id="courses">
@@ -296,25 +297,49 @@ function buildClothes(keep){
       springs.push([pts[k],pts[(k+2)%n],dist(pts[k],pts[(k+2)%n]),.10]);
       springs.push([pts[k],center,dist(pts[k],center),.30]);
     }
-    clothes.push({...d,pts,center,springs,cx,cy,base,z:i,wet:1,angle:rot});
+    clothes.push({...d,pts,center,springs,cx,cy,base,z:(i%3-1)*.5,wet:1,angle:rot,thudCd:0});
   });
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let drumAngle=0,omega=0,dirTimer=0,dir=1,waterLevel=.3,foamAmt=1,simT=0;
 const LIFTERS=[-Math.PI/2,-Math.PI/2+TAU/3,-Math.PI/2+2*TAU/3];
+function showerOn(){
+  const p=phase();if(finished>0||paused)return false;
+  if(p.name==="洗い")return phaseT<7||(phaseT%23>19.5);
+  if(p.name==="すすぎ")return phaseT<10;
+  return false;
+}
+function subPhase(){
+  const p=phase();
+  if(finished>0)return "終了";
+  if(p.name==="洗い"&&phaseT<7)return "給水シャワー";
+  if(p.name==="すすぎ"&&phaseT<10)return "シャワーすすぎ";
+  if(p.name==="脱水"&&phaseT<8)return "バランス調整";
+  if(p.name==="脱水")return "脱水";
+  if(p.dry)return "乾燥（はやふわ）";
+  return p.name;
+}
 function targetOmega(dt){
-  const p=phase(),t=phaseT/p.sec;
+  const p=phase();
   if(finished>0)return 0;
   if(p.name==="脱水"){
-    const ramp=clamp(t/.28,0,1)*(1-clamp((t-.86)/.14,0,1));
-    return (1.2+6.4*ramp*ramp)*p.speed;
+    if(phaseT<8){
+      const c=phaseT%2.6;
+      return (c<1.1?2.5*Math.sin(c/1.1*Math.PI):0)*p.speed;
+    }
+    const tt=(phaseT-8)/Math.max(1,p.sec-8);
+    const step=tt<.18?.34:tt<.42?.62:tt<.82?1:Math.max(0,1-(tt-.82)/.18);
+    return 7.6*step*clamp(tt/.1,0,1)*p.speed;
   }
-  dirTimer-=dt;
-  const cycle=p.dry?7.5:6.2;
-  if(dirTimer<=0){dirTimer=cycle;dir*=-1}
-  const local=1-dirTimer/cycle;
-  const env=clamp(local/.16,0,1)*(1-clamp((local-.8)/.2,0,1));
-  return dir*(p.dry?1.35:1.78)*p.speed*env;
+  const cycle=p.dry?15:13, local=phaseT%cycle, half=cycle/2;
+  const seg=local%half, sgn=local<half?1:-1;
+  const up=1.4, hold=p.dry?2.6:3.1, down=1.3;
+  let env=0;
+  if(seg<up)env=seg/up;
+  else if(seg<up+hold)env=1;
+  else if(seg<up+hold+down)env=1-(seg-up-hold)/down;
+  env=env*env*(3-2*env);
+  return sgn*(p.dry?1.5:1.95)*p.speed*env;
 }
 function stepPhysics(dt){
   simT+=dt;
@@ -330,7 +355,7 @@ function stepPhysics(dt){
     const sp=Math.hypot(vx,vy),max=R*dt*9;
     if(sp>max){vx*=max/sp;vy*=max/sp}
     p.px=p.x;p.py=p.y;
-    let ax=0,ay=R*5.4;
+    let ax=0,ay=R*(phase().dry?4.9:6.1);
     const dx=p.x-CX,dy=p.y-CY,d=Math.hypot(dx,dy)||1;
     if(spin){const cf=Math.min(omega*omega*d*.16,R*11);ax+=dx/d*cf;ay+=dy/d*cf}
     if(p.y>waterY&&waterLevel>.04){
@@ -338,6 +363,7 @@ function stepPhysics(dt){
       ax+=(-dy/d)*omega*R*.55;ay+=(dx/d)*omega*R*.18;
     }
     if(phase().dry){ay-=R*.55;ax+=Math.sin(simT*2.1+p.garment)*R*.16}
+    if(vy>R*dt*2.2&&p.y<=waterY){ax+=Math.sin(simT*5.2+p.garment*2.7+p.x/R*3)*R*1.15;ay-=R*.7}
     p.x+=vx+ax*dt*dt;p.y+=vy+ay*dt*dt;
   }
   for(let iter=0;iter<3;iter++){
@@ -350,7 +376,7 @@ function stepPhysics(dt){
       let gx=0,gy=0;for(const q of c.pts){gx+=q.x;gy+=q.y}gx/=c.pts.length;gy/=c.pts.length;
       let dot=0,cross=0;
       for(const q of c.pts){const dx=q.x-gx,dy=q.y-gy;dot+=q.ox*dx+q.oy*dy;cross+=q.ox*dy-q.oy*dx}
-      const ang=Math.atan2(cross,dot),ca=Math.cos(ang),sa=Math.sin(ang),k=.028;
+      const ang=Math.atan2(cross,dot),ca=Math.cos(ang),sa=Math.sin(ang),k=phase().dry?.04:.015;
       for(const q of c.pts){
         const tx=gx+q.ox*ca-q.oy*sa,ty=gy+q.ox*sa+q.oy*ca;
         q.x+=(tx-q.x)*k;q.y+=(ty-q.y)*k;
@@ -364,8 +390,13 @@ function stepPhysics(dt){
     c.cx=c.center.x;c.cy=c.center.y;
     const p0=c.pts[0];c.angle=Math.atan2(p0.y-c.cy,p0.x-c.cx);
     c.wet=lerp(c.wet,phase().dry?.25:1,dt*.25);
+    const cvy=(c.center.y-c.center.py)/Math.max(dt,.001);
+    const zT=Math.abs(omega)>2.4?.25:cvy>R*.55?.75:cvy<-R*.4?-.65:0;
+    c.z=lerp(c.z,zT,1-Math.exp(-dt*1.6));
+    c.thudCd-=dt;
+    if(cvy>R*1.5&&c.cy>CY+R*.42&&c.thudCd<=0){c.thudCd=.9;clothThud(clamp(cvy/(R*3),.2,1))}
   }
-  updateBubbles(dt,waterY);
+  updateBubbles(dt,waterY);updateShower(dt);
 }
 function collideParticles(){
   const min=R*.11;
@@ -374,19 +405,23 @@ function collideParticles(){
       if(a.garment===b.garment)continue;
       let dx=b.x-a.x;if(dx>min||dx<-min)continue;
       let dy=b.y-a.y;if(dy>min||dy<-min)continue;
-      const d2=dx*dx+dy*dy;if(d2>=min*min||d2<.01)continue;
+      const d2=dx*dx+dy*dy;if(d2<.01)continue;
+      if(d2>=min*min){
+        if(!phase().dry&&d2<min*min*3.2){const d=Math.sqrt(d2),pull=.012;
+          a.x+=dx/d*pull;b.x-=dx/d*pull;a.y+=dy/d*pull;b.y-=dy/d*pull}
+        continue}
       const d=Math.sqrt(d2),push=(min-d)/d*.32;dx*=push;dy*=push;
       a.x-=dx;a.y-=dy;b.x+=dx;b.y+=dy;
     }}
 }
+const DRUM_CY=()=>CY-R*.015,DRUM_RX=()=>R*.975,DRUM_RY=()=>R*.905;
 function collideWalls(dt){
-  const lim=R*.965;
   for(const p of particles){
-    let dx=p.x-CX,dy=p.y-CY;let d=Math.hypot(dx,dy)||.001;
-    const maxD=lim-p.r*.55;
-    if(d>maxD){
-      const nx=dx/d,ny=dy/d;
-      p.x=CX+nx*maxD;p.y=CY+ny*maxD;
+    let dx=p.x-CX,dy=p.y-DRUM_CY();let d=Math.hypot(dx,dy)||.001;
+    const e=Math.hypot(dx/DRUM_RX(),dy/DRUM_RY()),maxE=1-p.r/R*.55;
+    if(e>maxE){
+      const nx=dx/d,ny=dy/d,sc=maxE/e;
+      p.x=CX+dx*sc;p.y=DRUM_CY()+dy*sc;
       /* wall friction: drag cloth with the rotating drum */
       const tx=-ny,ty=nx,wallV=omega*d*dt;
       let vx=p.x-p.px,vy=p.y-p.py;
@@ -398,7 +433,7 @@ function collideWalls(dt){
     /* lifters scoop the clothes */
     for(const base of LIFTERS){
       const a=drumAngle+base,ux=Math.cos(a),uy=Math.sin(a);
-      const x1=CX+ux*R*.80,y1=CY+uy*R*.80,x2=CX+ux*R*.99,y2=CY+uy*R*.99;
+      const x1=CX+ux*R*.80,y1=DRUM_CY()+uy*R*.74,x2=CX+ux*R*.99,y2=DRUM_CY()+uy*R*.915;
       const ex=x2-x1,ey=y2-y1,len2=ex*ex+ey*ey;
       let t=((p.x-x1)*ex+(p.y-y1)*ey)/len2;t=clamp(t,0,1);
       const qx=x1+ex*t,qy=y1+ey*t;
@@ -425,6 +460,36 @@ function updateBubbles(dt,waterY){
     if(b.y<waterY+2||dx*dx+dy*dy>R*R*.92){b.x=CX+(Math.random()-.5)*R*1.45;b.y=waterY+R*(.08+Math.random()*.3)}
   }
 }
+/* ---------- shower ---------- */
+let drops=[];
+function updateShower(dt){
+  if(showerOn()){
+    for(let i=0;i<7;i++){
+      const a=-Math.PI/2+(Math.random()-.5)*1.5;
+      drops.push({x:CX+Math.cos(a)*R*.9,y:DRUM_CY()+Math.sin(a)*R*.84,
+        vx:-Math.cos(a)*R*(.7+Math.random()*.7),vy:-Math.sin(a)*R*.25+R*.4,r:1+Math.random()*1.8});
+    }
+  }
+  const waterY=CY+R*(1-2*waterLevel)*.92;
+  drops=drops.filter(d=>{
+    d.vy+=R*7*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
+    return d.y<waterY&&Math.hypot(d.x-CX,(d.y-DRUM_CY())/.93)<R*.99;
+  });
+  if(drops.length>420)drops.splice(0,drops.length-420);
+}
+function drawShower(){
+  if(!drops.length)return;
+  ctx.strokeStyle="rgba(205,238,255,.75)";ctx.lineCap="round";
+  for(const d of drops){
+    ctx.lineWidth=d.r;
+    ctx.beginPath();ctx.moveTo(d.x-d.vx*.016,d.y-d.vy*.016);ctx.lineTo(d.x,d.y);ctx.stroke();
+  }
+  if(showerOn()){
+    const g=ctx.createRadialGradient(CX,DRUM_CY()-R*.88,2,CX,DRUM_CY()-R*.88,R*.4);
+    g.addColorStop(0,"rgba(190,232,255,.5)");g.addColorStop(1,"rgba(190,232,255,0)");
+    ctx.fillStyle=g;ctx.fillRect(CX-R*.45,DRUM_CY()-R*1.05,R*.9,R*.55);
+  }
+}
 /* ---------- drawing ---------- */
 function drawDrum(){
   ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,TAU);ctx.clip();
@@ -432,13 +497,20 @@ function drawDrum(){
   g.addColorStop(0,"#c9d2d8");g.addColorStop(.55,"#7e8a93");g.addColorStop(1,"#39424b");
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   if(TEX.drum.complete&&TEX.drum.naturalWidth){
-    ctx.save();ctx.translate(CX,CY);ctx.rotate(drumAngle);
-    const s=R*2.24;ctx.globalAlpha=.96;ctx.drawImage(TEX.drum,-s/2,-s/2,s,s);ctx.restore();
+    ctx.save();ctx.translate(CX,DRUM_CY()-R*.05);ctx.scale(1,.905);ctx.rotate(drumAngle);
+    const s=R*2.3;ctx.globalAlpha=.96;ctx.drawImage(TEX.drum,-s/2,-s/2,s,s);ctx.restore();
+    ctx.save();ctx.beginPath();ctx.ellipse(CX,DRUM_CY(),DRUM_RX(),DRUM_RY(),0,0,TAU);ctx.clip();
+    const wg=ctx.createLinearGradient(0,DRUM_CY()-R,0,DRUM_CY()+R);
+    wg.addColorStop(0,"rgba(10,16,24,.34)");wg.addColorStop(.35,"rgba(10,16,24,0)");
+    wg.addColorStop(.8,"rgba(10,16,24,0)");wg.addColorStop(1,"rgba(10,16,24,.22)");
+    ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);ctx.restore();
+    ctx.beginPath();ctx.ellipse(CX,DRUM_CY(),DRUM_RX(),DRUM_RY(),0,0,TAU);
+    ctx.strokeStyle="rgba(210,222,232,.4)";ctx.lineWidth=2.5;ctx.stroke();
   }
   ctx.fillStyle="rgba(25,45,70,.07)";ctx.fillRect(0,0,W,H);
   /* lifters over the photo, aligned with physics */
   for(const base of LIFTERS){
-    ctx.save();ctx.translate(CX,CY);ctx.rotate(drumAngle+base);
+    ctx.save();ctx.translate(CX,DRUM_CY());ctx.scale(1,.93);ctx.rotate(drumAngle+base);
     const lg=ctx.createLinearGradient(R*.68,0,R,0);
     lg.addColorStop(0,"rgba(175,188,198,.88)");lg.addColorStop(.6,"rgba(110,125,138,.92)");lg.addColorStop(1,"rgba(62,76,88,.95)");
     ctx.fillStyle=lg;ctx.beginPath();
@@ -484,7 +556,10 @@ function garmentPath(c){
 }
 function drawGarment(c){
   ctx.save();
-  ctx.shadowColor="rgba(8,16,26,.45)";ctx.shadowBlur=R*.045;ctx.shadowOffsetY=R*.025;
+  const ds=.93+c.z*.09;
+  ctx.translate(c.cx,c.cy);ctx.scale(ds,ds);ctx.translate(-c.cx,-c.cy);
+  ctx.globalAlpha=.9+c.z*.1;
+  ctx.shadowColor="rgba(8,16,26,.45)";ctx.shadowBlur=R*(.03+c.z*.03);ctx.shadowOffsetY=R*(.015+c.z*.025);
   garmentPath(c);ctx.fillStyle="#dfe5ea";ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   garmentPath(c);ctx.clip();
   const tex=TEX[c.tex];
@@ -514,6 +589,7 @@ function draw(){
   ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,TAU);ctx.clip();
   const sorted=[...clothes].sort((a,b)=>a.z-b.z);
   for(const c of sorted)drawGarment(c);
+  drawShower();
   if(waterLevel>.015)drawWater(.34);
   /* foam */
   for(const b of bubbles){
@@ -554,6 +630,26 @@ function draw(){
 }
 /* ---------- sound: real recording, CC0 ---------- */
 let AC=null,srcNode=null,gainNode=null,filterNode=null,hum=null,humGain=null,soundOn=false;
+let showerGain=null,fanGain=null,motorOsc=null,motorGain=null,noiseBuf=null;
+function makeNoise(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+  const d=b.getChannelData(0);let last=0;
+  for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+  return b}
+function noiseLayer(type,freq,q){
+  const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  const g=AC.createGain();g.gain.value=0;
+  src.connect(f).connect(g).connect(AC.destination);src.start();return g;
+}
+function clothThud(vol){
+  if(!AC||!soundOn||paused)return;
+  const src=AC.createBufferSource();src.buffer=noiseBuf;
+  src.playbackRate.value=.5+Math.random()*.2;
+  const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=180;
+  const g=AC.createGain(),t=AC.currentTime;
+  g.gain.setValueAtTime(.16*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);
+  src.connect(f).connect(g).connect(AC.destination);src.start(t,Math.random());src.stop(t+.25);
+}
 function b64ToBuf(b64){const bin=atob(b64),u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
 async function toggleSound(){
@@ -568,6 +664,12 @@ async function toggleSound(){
     hum=AC.createOscillator();hum.type="sine";hum.frequency.value=55;
     humGain=AC.createGain();humGain.gain.value=0;
     hum.connect(humGain).connect(AC.destination);hum.start();
+    noiseBuf=makeNoise();
+    showerGain=noiseLayer("bandpass",3200,.6);
+    fanGain=noiseLayer("lowpass",520,.4);
+    motorOsc=AC.createOscillator();motorOsc.type="triangle";motorOsc.frequency.value=70;
+    motorGain=AC.createGain();motorGain.gain.value=0;
+    motorOsc.connect(motorGain).connect(AC.destination);motorOsc.start();
   }
   await AC.resume();soundOn=!soundOn;
   $("soundBtn").textContent=soundOn?"音を止める":"音を出す";
@@ -575,12 +677,17 @@ async function toggleSound(){
 }
 function updateAudio(){
   if(!AC)return;const t=AC.currentTime,p=phase();
-  const vol=!soundOn||paused?0:(finished>0?.04:p.name==="脱水"?.5:p.dry?.30:.42);
+  const vol=!soundOn||paused?0:(finished>0?.04:p.name==="脱水"?.42:p.dry?.24:.34);
   gainNode.gain.setTargetAtTime(vol,t,.25);
   srcNode.playbackRate.setTargetAtTime(p.name==="脱水"?.92+Math.abs(omega)*.055:p.dry?.72:.84+Math.abs(omega)*.05,t,.3);
   filterNode.frequency.setTargetAtTime(p.name==="脱水"?1500:820,t,.3);
   hum.frequency.setTargetAtTime(42+Math.abs(omega)*13,t,.2);
   humGain.gain.setTargetAtTime(soundOn&&!paused?clamp((Math.abs(omega)-1.6)*.012,0,.05):0,t,.25);
+  const on=soundOn&&!paused&&finished===0;
+  showerGain.gain.setTargetAtTime(on&&showerOn()?.14:0,t,.18);
+  fanGain.gain.setTargetAtTime(on&&p.dry?.11:0,t,.4);
+  motorOsc.frequency.setTargetAtTime(58+Math.abs(omega)*26,t,.15);
+  motorGain.gain.setTargetAtTime(on?clamp(Math.abs(omega)*.011,0,.045):0,t,.2);
 }
 function knock(){
   for(const p of particles){p.px-= (Math.random()-.5)*R*.012;p.py+=R*.014+Math.random()*R*.01}
@@ -606,7 +713,8 @@ function fmtWatch(){const m=Math.floor(watchSec/60),s=Math.floor(watchSec%60);re
 function updateUI(now){
   if(now-lastUI<240)return;lastUI=now;
   const p=phase(),ph=COURSES[courseKey].phases;
-  $("phase").textContent=finished>0?"終了":p.name+(p.dry?"（はやふわ）":"");
+  $("phase").textContent=subPhase();
+  $("rpm").textContent=finished>0?"":Math.round(Math.abs(omega)*9.55*7)+"回転/分";
   $("remain").innerHTML=(finished>0?0:totalMinLeft())+"<small> 分</small>";
   const end=new Date(Date.now()+totalMinLeft()*60000);
   $("finish").textContent=finished>0?"ドアロック解除":"終了予定 "+end.getHours()+":"+String(end.getMinutes()).padStart(2,"0");
@@ -656,7 +764,7 @@ let view="whole";
 function setView(v){
   view=v;document.body.dataset.view=v;
   const wrap=$("zoomwrap"),stage=$("stage");
-  if(v==="whole"){wrap.style.transform="";return}
+  if(v==="whole"){wrap.style.transform="scale(1)";return}
   const sr=stage.getBoundingClientRect();
   const el=v==="panel"?document.querySelector(".panel"):$("glassbox");
   const er=el.getBoundingClientRect();
