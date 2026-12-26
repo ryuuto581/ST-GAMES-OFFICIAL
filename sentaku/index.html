@@ -29,16 +29,40 @@ h1{margin:8px 0 2px;font-size:clamp(25px,5.4vw,42px);letter-spacing:.04em;color:
 .sub{margin:0 0 14px;color:#5d646d;font-weight:700;font-size:13px;text-align:center}
 .stage{position:relative;width:min(94vw,590px)}
 .zoomwrap{transition:transform .95s cubic-bezier(.22,.9,.24,1);will-change:transform}
-body[data-view="whole"] .panel{cursor:zoom-in}
-body[data-view="whole"] .doorwrap{cursor:zoom-in}
+body[data-view="whole"] .panel{cursor:pointer}
+
 body:not([data-view="whole"]) .controls,body:not([data-view="whole"]) .colors,body:not([data-view="whole"]) .hint{opacity:0;visibility:hidden;pointer-events:none}
-#backBtn{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,80px);z-index:50;
+.modalback{position:fixed;inset:0;z-index:80;background:rgba(12,18,28,.55);backdrop-filter:blur(6px);
+ display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modalback.open{opacity:1;visibility:visible}
+.modal{width:min(94vw,460px);margin-bottom:calc(14px + env(safe-area-inset-bottom));
+ background:linear-gradient(165deg,#232d3d,#0c1017 70%);color:#eef6ff;border-radius:22px;padding:20px 18px 16px;
+ border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.5);
+ transform:translateY(26px);transition:transform .35s cubic-bezier(.22,.9,.24,1)}
+.modalback.open .modal{transform:none}
+.modal h2{margin:0 0 4px;font-size:19px;letter-spacing:.06em}
+.modal .sub{margin:0 0 14px;font-size:12px;color:#a9bdd2;font-weight:700}
+.modal .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.modal .grid button{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);
+ color:#e6f0fa;border-radius:14px;padding:15px 8px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;text-align:left}
+.modal .grid button small{display:block;margin-top:3px;font-size:10.5px;color:#93a7bd;font-weight:700}
+.modal .grid button.on{background:#e9fff2;color:#0c6b3c;border-color:#e9fff2}
+.modal .grid button.on small{color:#3d7d5c}
+.modal .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.modal .opts button{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);
+ color:#cbd8e8;border-radius:11px;padding:11px 2px;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.modal .opts button.on{background:#123a52;color:#9fe8ff;border-color:#2b7ea6}
+.modal .actions{display:grid;grid-template-columns:1.5fr 1fr;gap:9px;margin-top:14px}
+.modal .actions button{appearance:none;border:0;border-radius:13px;padding:14px;font:inherit;font-size:15px;font-weight:900;cursor:pointer}
+#modalStart{background:linear-gradient(180deg,#5ee59a,#22b866);color:#06351c}
+#modalClose{background:rgba(255,255,255,.12);color:#e6f0fa}
+#backBtn{display:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,80px);z-index:50;
  appearance:none;border:1px solid rgba(255,255,255,.35);background:rgba(16,24,36,.88);color:#fff;border-radius:999px;
  padding:13px 22px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.35);
  backdrop-filter:blur(10px);transition:transform .5s cubic-bezier(.22,.9,.24,1)}
 body:not([data-view="whole"]) #backBtn{transform:translate(-50%,0);visibility:visible}
 body[data-view="whole"] #backBtn,body[data-view="whole"] .viewhint{visibility:hidden}
-.viewhint{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-70px);z-index:50;
+.viewhint{display:none;position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-70px);z-index:50;
  background:rgba(16,24,36,.82);color:#eaf4ff;border-radius:999px;padding:9px 16px;font-size:12px;font-weight:900;
  transition:transform .5s;pointer-events:none;white-space:nowrap}
 body:not([data-view="whole"]) .viewhint{transform:translate(-50%,0);visibility:visible}
@@ -175,6 +199,29 @@ footer a{color:#5d6b7a}
   </div>
   <div class="viewhint" id="viewhint"></div>
   <button type="button" id="backBtn">全体に戻る</button>
+  <div class="modalback" id="modalBack" role="dialog" aria-modal="true" aria-label="運転を選ぶ">
+    <div class="modal">
+      <h2>運転を選ぶ</h2>
+      <p class="sub" id="modalSub">コースを選んでスタート</p>
+      <div class="grid" id="modalCourses">
+        <button type="button" data-course="omakase">洗濯乾燥<small>洗いから乾燥までおまかせ</small></button>
+        <button type="button" data-course="washonly">洗濯のみ<small>洗い・すすぎ・脱水</small></button>
+        <button type="button" data-course="dryonly">乾燥のみ<small>はやふわ乾燥＋ナノイーX</small></button>
+        <button type="button" data-course="oshare">おしゃれ着<small>やさしく洗って乾かす</small></button>
+        <button type="button" data-course="mofu">毛布<small>大きなものもふんわり</small></button>
+        <button type="button" data-course="dassui">脱水のみ<small>バランス調整から高速脱水</small></button>
+      </div>
+      <div class="opts">
+        <button type="button" id="mWarm">温水 60℃</button>
+        <button type="button" id="mNano">ナノイー X</button>
+        <button type="button" id="mSound">音 OFF</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="modalStart">スタート</button>
+        <button type="button" id="modalClose">閉じる</button>
+      </div>
+    </div>
+  </div>
   <div class="controls" id="controls">
     <button type="button" id="soundBtn">音を出す</button>
     <button type="button" id="pauseBtn">一時停止</button>
@@ -185,7 +232,7 @@ footer a{color:#5d6b7a}
     <button type="button" id="colWhite" class="on" title="マットホワイト" style="background:#f4f2ec"></button>
     <button type="button" id="colGreige" title="サンドグレージュ" style="background:#d8c9b8"></button>
   </div>
-  <p class="hint">操作パネルを押すと拡大して運転を選べます。ドラムを押すと、近くで眺められます。</p>
+  <p class="hint">操作パネルを押すと運転を選べます。ガラスをなでると曇りが拭えて、軽くたたくと洗濯物が跳ねます。</p>
 </main>
 <footer>
   非公式のファンメイドです。Panasonic公式の製品・サービスではありません。運転は眺める用に短縮しています。<br>
@@ -743,7 +790,7 @@ addEventListener("pointermove",wake);addEventListener("touchstart",wake,{passive
 /* wipe fog / knock */
 let dragging=false,moved=0,lastPt=null;
 function pt(e){const r=fog.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
-fog.addEventListener("pointerdown",e=>{if(view!=="drum")return;dragging=true;moved=0;lastPt=pt(e);fog.setPointerCapture(e.pointerId)});
+fog.addEventListener("pointerdown",e=>{dragging=true;moved=0;lastPt=pt(e);fog.setPointerCapture(e.pointerId)});
 fog.addEventListener("pointermove",e=>{
   if(!dragging)return;const p=pt(e);moved+=Math.hypot(p.x-lastPt.x,p.y-lastPt.y);
   fctx.save();fctx.globalCompositeOperation="destination-out";
@@ -752,42 +799,41 @@ fog.addEventListener("pointermove",e=>{
   lastPt=p;
 });
 fog.addEventListener("pointerup",()=>{if(dragging&&moved<R*.05)knock();dragging=false});
-/* ---------- zoom views ---------- */
+/* ---------- operation modal ---------- */
 let view="whole";
-function setView(v){
-  view=v;document.body.dataset.view=v;
-  const wrap=$("zoomwrap"),stage=$("stage");
-  if(v==="whole"){wrap.style.transform="scale(1)";return}
-  const sr=stage.getBoundingClientRect();
-  const el=v==="panel"?document.querySelector(".panel"):$("glassbox");
-  const er=el.getBoundingClientRect();
-  const ox=((er.left+er.width/2)-sr.left)/sr.width*100;
-  const oy=((er.top+er.height/2)-sr.top)/sr.height*100;
-  wrap.style.transformOrigin=ox+"% "+oy+"%";
-  const scale=v==="panel"
-    ? clamp(innerWidth/er.width*.94,1.45,2.25)
-    : clamp(Math.min(innerWidth,innerHeight*.86)/er.width*1.55,1.72,2.1);
-  wrap.style.transform=`scale(${scale})`;
-  $("viewhint").textContent=v==="panel"?"運転を選んでください":"ドラムの中を眺めています";
-  const top=stage.getBoundingClientRect().top+scrollY-64;
-  scrollTo({top:Math.max(0,top),behavior:"smooth"});
+function syncModal(){
+  [...$("modalCourses").children].forEach(x=>x.classList.toggle("on",x.dataset.course===courseKey));
+  $("mWarm").classList.toggle("on",warmOn);
+  $("mNano").classList.toggle("on",nanoOn);
+  $("mSound").textContent=soundOn?"音 ON":"音 OFF";
+  $("mSound").classList.toggle("on",soundOn);
+  $("modalStart").textContent=paused?"スタート":"この運転で続ける";
+  $("modalSub").textContent="いまは「"+subPhase()+"」・残り約"+totalMinLeft()+"分";
 }
+function openModal(){syncModal();$("modalBack").classList.add("open")}
+function closeModal(){$("modalBack").classList.remove("open")}
 document.querySelector(".panel").addEventListener("click",e=>{
-  if(view==="whole"){e.stopPropagation();e.preventDefault();setView("panel")}
+  e.stopPropagation();e.preventDefault();openModal();
 },true);
-$("glassbox").addEventListener("click",()=>{
-  if(view==="whole")setView("drum");
+$("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))closeModal()});
+$("modalClose").onclick=closeModal;
+addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("modalCourses").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  courseKey=b.dataset.course;phaseIdx=0;phaseT=0;finished=0;
+  [...$("courses").children].forEach(x=>x.classList.toggle("on",x.dataset.course===courseKey));
+  buildClothes(false);initFog();syncModal();
 });
-$("backBtn").onclick=()=>setView("whole");
-addEventListener("keydown",e=>{if(e.key==="Escape")setView("whole")});
-$("warmBtn").onclick=()=>{warmOn=!warmOn;$("warmBtn").classList.toggle("on",warmOn)};
-$("nanoBtn").onclick=()=>{nanoOn=!nanoOn;$("nanoBtn").classList.toggle("on",nanoOn)};
-$("panelSoundBtn").onclick=async()=>{await toggleSound();
+$("mWarm").onclick=()=>{warmOn=!warmOn;$("warmBtn").classList.toggle("on",warmOn);syncModal()};
+$("mNano").onclick=()=>{nanoOn=!nanoOn;$("nanoBtn").classList.toggle("on",nanoOn);syncModal()};
+$("mSound").onclick=async()=>{await toggleSound();
   $("panelSoundBtn").textContent=soundOn?"音 ON":"音 OFF";
-  $("panelSoundBtn").classList.toggle("on",soundOn)};
-$("startBtn").onclick=()=>{$("pauseBtn").click();
-  $("startBtn").textContent=paused?"スタート":"一時停止";
-  $("startBtn").classList.toggle("paused",paused)};
+  $("panelSoundBtn").classList.toggle("on",soundOn);syncModal()};
+$("modalStart").onclick=()=>{
+  if(paused)$("pauseBtn").click();
+  $("startBtn").textContent="一時停止";$("startBtn").classList.remove("paused");
+  closeModal();
+};
 /* ---------- main loop ---------- */
 let last=performance.now(),acc=0;
 function frame(now){
@@ -821,7 +867,7 @@ resize();
    courseKey=q.get("course");
    [...$("courses").children].forEach(x=>x.classList.toggle("on",x.dataset.course===courseKey));
    buildClothes(false);}
- if(q.get("view")==="panel"||q.get("view")==="drum")setTimeout(()=>setView(q.get("view")),60);
+ if(q.get("modal")==="1")setTimeout(openModal,60);
  const pre=clamp(parseFloat(q.get("t")||"6"),0,30);
  for(let i=0;i<pre*60;i++)stepPhysics(1/60);}
 requestAnimationFrame(frame);
