@@ -414,7 +414,7 @@ function collideParticles(){
       a.x-=dx;a.y-=dy;b.x+=dx;b.y+=dy;
     }}
 }
-const DRUM_CY=()=>CY-R*.015,DRUM_RX=()=>R*.975,DRUM_RY=()=>R*.905;
+const DRUM_CY=()=>CY-R*.015,DRUM_RX=()=>R*.975,DRUM_RY=()=>R*.968;
 function collideWalls(dt){
   for(const p of particles){
     let dx=p.x-CX,dy=p.y-DRUM_CY();let d=Math.hypot(dx,dy)||.001;
@@ -433,7 +433,7 @@ function collideWalls(dt){
     /* lifters scoop the clothes */
     for(const base of LIFTERS){
       const a=drumAngle+base,ux=Math.cos(a),uy=Math.sin(a);
-      const x1=CX+ux*R*.80,y1=DRUM_CY()+uy*R*.74,x2=CX+ux*R*.99,y2=DRUM_CY()+uy*R*.915;
+      const x1=CX+ux*R*.80,y1=DRUM_CY()+uy*R*.78,x2=CX+ux*R*.99,y2=DRUM_CY()+uy*R*.97;
       const ex=x2-x1,ey=y2-y1,len2=ex*ex+ey*ey;
       let t=((p.x-x1)*ex+(p.y-y1)*ey)/len2;t=clamp(t,0,1);
       const qx=x1+ex*t,qy=y1+ey*t;
@@ -497,8 +497,8 @@ function drawDrum(){
   g.addColorStop(0,"#c9d2d8");g.addColorStop(.55,"#7e8a93");g.addColorStop(1,"#39424b");
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   if(TEX.drum.complete&&TEX.drum.naturalWidth){
-    ctx.save();ctx.translate(CX,DRUM_CY()-R*.05);ctx.scale(1,.905);ctx.rotate(drumAngle);
-    const s=R*2.3;ctx.globalAlpha=.96;ctx.drawImage(TEX.drum,-s/2,-s/2,s,s);ctx.restore();
+    ctx.save();ctx.translate(CX,DRUM_CY()-R*.07);ctx.rotate(drumAngle);
+    const s=R*2.02;ctx.globalAlpha=.96;ctx.drawImage(TEX.drum,-s/2,-s/2,s,s);ctx.restore();
     ctx.save();ctx.beginPath();ctx.ellipse(CX,DRUM_CY(),DRUM_RX(),DRUM_RY(),0,0,TAU);ctx.clip();
     const wg=ctx.createLinearGradient(0,DRUM_CY()-R,0,DRUM_CY()+R);
     wg.addColorStop(0,"rgba(10,16,24,.34)");wg.addColorStop(.35,"rgba(10,16,24,0)");
@@ -510,7 +510,7 @@ function drawDrum(){
   ctx.fillStyle="rgba(25,45,70,.07)";ctx.fillRect(0,0,W,H);
   /* lifters over the photo, aligned with physics */
   for(const base of LIFTERS){
-    ctx.save();ctx.translate(CX,DRUM_CY());ctx.scale(1,.93);ctx.rotate(drumAngle+base);
+    ctx.save();ctx.translate(CX,DRUM_CY());ctx.rotate(drumAngle+base);
     const lg=ctx.createLinearGradient(R*.68,0,R,0);
     lg.addColorStop(0,"rgba(175,188,198,.88)");lg.addColorStop(.6,"rgba(110,125,138,.92)");lg.addColorStop(1,"rgba(62,76,88,.95)");
     ctx.fillStyle=lg;ctx.beginPath();
