@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ただ眺める洗濯機 | とかちゃん.com</title>
-<meta name="description" content="Panasonic NA-LX129F風のななめドラム洗濯乾燥機の中を、ただ眺めるサイト。洗い・すすぎ・脱水・乾燥まで、服がぐるぐる回ります。">
-<meta property="og:title" content="ただ眺める洗濯機">
+<title>あらふわ洗濯機 | とかちゃん.com</title>
+<meta name="description" content="ななめドラム洗濯乾燥機の中を、ただ眺めるサイト。洗い・すすぎ・脱水・乾燥まで、服がぐるぐる回ります。">
+<meta property="og:title" content="あらふわ洗濯機">
 <meta property="og:description" content="ドラム式洗濯機の中を、ただ眺めるだけのサイト。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://st-0701.github.io/ST-GAMES-OFFICIAL/sentaku/">
@@ -146,16 +146,16 @@ footer a{color:#5d6b7a}
   <div class="watch" id="watch">眺めた時間 0:00</div>
 </header>
 <main>
-  <h1>ただ眺める洗濯機</h1>
+  <h1>あらふわ洗濯機</h1>
   <p class="sub">ななめドラムの中を、ただ眺めるだけ。</p>
   <div class="stage" id="stage">
    <div class="zoomwrap" id="zoomwrap">
     <div class="shadow"></div>
-    <section class="machine" id="machine" aria-label="Panasonic NA-LX129F風 ドラム式洗濯乾燥機">
+    <section class="machine" id="machine" aria-label="ドラム式洗濯乾燥機">
       <div class="top">
         <div>
           <div class="brand">Panasonic</div>
-          <div class="model">NA-LX129FL-W</div>
+          <div class="model">ななめドラム洗濯乾燥機</div>
           <div class="badges"><span>洗濯 12kg</span><span>乾燥 6kg</span><span class="nano">ナノイー X</span><span>トリプル自動投入</span><span>乾燥長もちユニット</span></div>
         </div>
         <div class="panel" aria-label="カラー液晶タッチパネル">
@@ -877,7 +877,7 @@ function updateUI(now){
   $("lock").textContent=finished>0?"ドアロック解除":"ドアロック中";
   $("lock").className="lock"+(finished>0?" open":"");
   $("watch").textContent="眺めた時間 "+fmtWatch();
-  const txt=`ドラム式洗濯機の中を${Math.max(1,Math.round(watchSec/60))}分眺めました。ただ眺める洗濯機`;
+  const txt=`ドラム式洗濯機の中を${Math.max(1,Math.round(watchSec/60))}分眺めました。あらふわ洗濯機`;
   $("share").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(txt)+"&url="+encodeURIComponent("https://st-0701.github.io/ST-GAMES-OFFICIAL/sentaku/");
 }
 $("courses").addEventListener("click",e=>{
